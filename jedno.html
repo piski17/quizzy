@@ -236,7 +236,7 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="conf" id="conf"></div>
 
-<script src="fx.js"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script><script src="otazky10.js"></script><script src="otazky11.js"></script>
+<script src="fx.js"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script><script src="otazky10.js"></script><script src="otazky11.js"></script><script src="otazky12.js"></script>
 <script>
 {
 const KEY='trivio1',COL=['#f0a46c','#7fb7d9','#7ccfa0','#e59aa8','#a9d4f5','#c9a0e8'];
@@ -310,9 +310,9 @@ function seenGet(){const o={q:[],c:[]};SEENK.forEach(k=>{try{const x=JSON.parse(
 const seenPut=j=>{SEENK.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}});if(window.QSeen)QSeen.push(j)};
 
 function seenSet(o){o.q=uq(o.q).slice(-3000);o.c=uq(o.c).slice(-60);seenPut(JSON.stringify(o));}
-const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Superheroes:'f','Animated films':'f','Video games':'g',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
+const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Superheroes:'f','Capital cities':'c','World capitals':'c','Countries and capitals':'c','Flags of the world':'c','Currencies and flags':'c','Continents of the world':'c','Animated films':'f','Video games':'g',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
 const qid=(k,x)=>k.n[2]+'|'+x[0][2];
-const nid=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),sid=x=>nid(String(x).slice(String(x).indexOf('|')+1)),aid=it=>nid(String(it[1][0]).split('|').pop()); // rovnaká otázka/odpoveď aj v inej téme = opakovanie
+const nid=t=>String(t).toLowerCase().replace(/[^a-z0-9\u{1F1E6}-\u{1F1FF}]/gu,''),sid=x=>nid(String(x).slice(String(x).indexOf('|')+1)),aid=it=>nid(String(it[1][0]).split('|').pop()); // rovnaká otázka/odpoveď aj v inej téme = opakovanie
 let TAm=null;const tA=()=>{if(!TAm){TAm=new Map();KAT.forEach(k=>k.q.flat().forEach(x=>TAm.set(nid(x[0][2]),k.n[2]+'|'+aid(x))))}return TAm};const seenA=q=>new Set(q.map(x=>tA().get(sid(x))).filter(Boolean)); // tá istá odpoveď v tej istej téme = rovnaká otázka inak sformulovaná
 function makeBoard(cats,sn){if(!sn.T){sn.T=new Set(sn.q.map(sid));sn.A=new Set()}if(!sn.SA)sn.SA=seenA(sn.q);return cats.map(k=>({n:k.n,q:k.q.map((lv,li)=>{const nw=x=>!sn.T.has(nid(x[0][2]))&&!sn.A.has(aid(x))&&!sn.SA.has(k.n[2]+'|'+aid(x));let fresh=lv.filter(nw);for(const d of [1,-1,2,-2,3,-3,4,-4])if(!fresh.length&&k.q[li+d])fresh=k.q[li+d].filter(nw);if(!fresh.length)fresh=lv.filter(x=>!sn.A.has(aid(x)));const x=rnd(fresh.length?fresh:lv);sn.q.push(qid(k,x));sn.T.add(nid(x[0][2]));sn.A.add(aid(x));return x})}))}
 function newGame(){
@@ -320,7 +320,7 @@ function newGame(){
  let pl=[...Array(pref.n)].map((_,i)=>({n:pref.names[i]||(L().player+' '+(i+1)),c:COL[i],s:0}));
  if(pref.tm){const T=[0,1,2].map(t=>({n:L().tmN[t],c:TCOL[t],s:0,mem:pl.filter((_,i)=>pref.tms[i]===t).map(p=>p.n)})).filter(t=>t.mem.length);if(T.length<2){alert(L().tmNeed);return}pl=T} // tím = jeden „hráč“ so spoločnými peniazmi
  const sn=seenGet(),age=k=>{const i=sn.c.lastIndexOf(k.n[2]);return i<0?-1:i}; // témy z posledných hier idú na koniec
- sn.T=new Set(sn.q.map(sid));sn.A=new Set();const un=k=>k.q.flat().filter(x=>!sn.T.has(nid(x[0][2]))).length;const pool=shuf(KAT.filter(k=>!/^(Slovakia|Czechia)$/.test(k.n[2]))).sort((a,b)=>Math.min(un(b),10)-Math.min(un(a),10)||age(a)-age(b)),rounds=[[],[]],taken=new Set();
+ sn.T=new Set(sn.q.map(sid));sn.A=new Set();const un=k=>k.q.flat().filter(x=>!sn.T.has(nid(x[0][2]))).length;const pool=shuf(KAT.filter(k=>!/^(Slovakia|Czechia)$/.test(k.n[2]))).sort((a,b)=>(un(a)>=5?0:1)-(un(b)>=5?0:1)||age(a)-age(b)||un(b)-un(a)),rounds=[[],[]],taken=new Set();
  for(const r of rounds)for(const k of pool){if(r.length>=6)break;if(taken.has(k))continue;const g=grp(k);if(g&&r.some(x=>grp(x)===g))continue;r.push(k);taken.add(k)} // v jednom kole najviac 1 športová a 1 filmová téma
  const order=[...shuf(rounds[0]),...shuf(rounds[1])];
  const boards=[makeBoard(order.slice(0,6),sn),makeBoard(order.slice(6,12),sn)];
@@ -466,7 +466,7 @@ function buzzFx(ok){if(navigator.vibrate)try{navigator.vibrate(ok?25:[40,40,40])
 /* ČÍTANIE NAHLAS: hlas prehliadača (zadarmo, bez internetu), jazyk podľa hry */
 const TTS='speechSynthesis' in window;
 let SAYID=0;
-function say(t,done){if(!TTS||!pref.tts)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const id=++SAYID;if(done)u.onend=()=>{if(id===SAYID)setTimeout(done,150)};const lg=['sk-SK','cs-CZ','en-GB'][li()]||'sk-SK';u.lang=lg;const vs=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(lg.slice(0,2).toLowerCase())),chosen=vs.find(x=>x.name===pref.voice),male=vs.find(x=>MALE.test(x.name)),v=chosen||male||vs[0];if(v)u.voice=v;u.pitch=(chosen||male)?1:.75;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function say(t,done){if(!TTS||!pref.tts)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,''));const id=++SAYID;if(done)u.onend=()=>{if(id===SAYID)setTimeout(done,150)};const lg=['sk-SK','cs-CZ','en-GB'][li()]||'sk-SK';u.lang=lg;const vs=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(lg.slice(0,2).toLowerCase())),chosen=vs.find(x=>x.name===pref.voice),male=vs.find(x=>MALE.test(x.name)),v=chosen||male||vs[0];if(v)u.voice=v;u.pitch=(chosen||male)?1:.75;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 const MALE=/lukas|lukáš|filip|antonin|antonín|jakub|ryan|guy|thomas|daniel|george|arthur|oliver|brian|christopher|eric|male|muž|\bman\b/i; // mužské hlasy (Edge, Windows, Chrome, iOS); bez nich sa hlas prehĺbi
 function voicesFor(){if(!TTS)return[];const lg=['sk','cs','en'][li()];try{return speechSynthesis.getVoices().filter(x=>x.lang.toLowerCase().startsWith(lg))}catch(e){return[]}}
 function curVoice(){const vs=voicesFor();const c=vs.find(x=>x.name===pref.voice)||vs.find(x=>MALE.test(x.name))||vs[0];return c?c.name:''}

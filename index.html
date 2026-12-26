@@ -267,7 +267,7 @@ body.tv .app{max-width:1600px}body.tv .qtext{font-size:clamp(34px,3.6vw,60px)}bo
 <div class="net" id="net" hidden></div>
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="conf" id="conf"></div>
-<script src="fx.js"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script><script src="otazky10.js"></script><script src="otazky11.js"></script><script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script>
+<script src="fx.js"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script><script src="otazky10.js"></script><script src="otazky11.js"></script><script src="otazky12.js"></script><script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -309,7 +309,7 @@ const qs=new URLSearchParams(location.search),REV=qs.get('mq')?900:6000;
 let AC=null;const beep=(f,d,t='sine',v=.08)=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
 
 /* otázky: 5 tém na kolo, z každej úrovne jedna otázka, vždy 4 možnosti */
-const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Superheroes:'f','Animated films':'f','Video games':'g',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
+const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Superheroes:'f','Capital cities':'c','World capitals':'c','Countries and capitals':'c','Flags of the world':'c','Currencies and flags':'c','Continents of the world':'c','Animated films':'f','Video games':'g',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
 const sk=a=>String(a).split('|')[0],isNum=a=>/^[\d\s.,–-]+(%|\s*\w{0,6})?$/.test(sk(a).trim()),wc=a=>sk(a).trim().split(/\s+/).length;
 function makeQ(k,lv,sn){
  if(!sn.SA)sn.SA=seenA(sn.q);const nw=x=>!sn.T.has(nid(x[0][2]))&&!sn.A.has(aid(x))&&!sn.SA.has(k.n[2]+'|'+aid(x));let fresh=k.q[lv].filter(nw);for(const d of [1,-1,2,-2,3,-3,4,-4])if(!fresh.length&&k.q[lv+d])fresh=k.q[lv+d].filter(nw); // ak sú otázky úrovne odohrané, vezme neodohranú z vedľajšej
@@ -325,12 +325,12 @@ function seenGet(){const o={q:[],c:[]};SEENK.forEach(k=>{try{const x=JSON.parse(
 const seenPut=j=>{SEENK.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}});if(window.QSeen)QSeen.push(j)};
 
 const qid=(k,it)=>k.n[2]+'|'+it[0][2];
-const nid=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),sid=x=>nid(String(x).slice(String(x).indexOf('|')+1)),aid=it=>nid(String(it[1][0]).split('|').pop()); // rovnaká otázka/odpoveď aj v inej téme = opakovanie
+const nid=t=>String(t).toLowerCase().replace(/[^a-z0-9\u{1F1E6}-\u{1F1FF}]/gu,''),sid=x=>nid(String(x).slice(String(x).indexOf('|')+1)),aid=it=>nid(String(it[1][0]).split('|').pop()); // rovnaká otázka/odpoveď aj v inej téme = opakovanie
 let TAm=null;const tA=()=>{if(!TAm){TAm=new Map();KAT.forEach(k=>k.q.flat().forEach(x=>TAm.set(nid(x[0][2]),k.n[2]+'|'+aid(x))))}return TAm};const seenA=q=>new Set(q.map(x=>tA().get(sid(x))).filter(Boolean)); // tá istá odpoveď v tej istej téme = rovnaká otázka inak sformulovaná
 let newSeen=null;
 function makeBoards(){ // otázky a témy z posledných hier idú na koniec, aby sa neopakovali
  const own=seenGet(),oth=Object.values((H&&H.pseen)||{}),sn={q:[].concat(...oth.map(x=>x.q),own.q),c:[].concat(...oth.map(x=>x.c),own.c)},q0=sn.q.length;sn.T=new Set(sn.q.map(sid));sn.A=new Set();const age=k=>{const i=sn.c.lastIndexOf(k.n[2]);return i<0?-1:i};
- const un=k=>k.q.flat().filter(x=>!sn.T.has(nid(x[0][2]))).length,pool=shuf(KAT.filter(k=>!/^(Slovakia|Czechia)$/.test(k.n[2]))).sort((a,b)=>Math.min(un(b),10)-Math.min(un(a),10)||age(a)-age(b)),rounds=[[],[]],taken=new Set();
+ const un=k=>k.q.flat().filter(x=>!sn.T.has(nid(x[0][2]))).length,pool=shuf(KAT.filter(k=>!/^(Slovakia|Czechia)$/.test(k.n[2]))).sort((a,b)=>(un(a)>=5?0:1)-(un(b)>=5?0:1)||age(a)-age(b)||un(b)-un(a)),rounds=[[],[]],taken=new Set();
  for(const r of rounds)for(const k of pool){if(r.length>=6)break;if(taken.has(k))continue;const g=grp(k);if(g&&r.some(x=>grp(x)===g))continue;r.push(k);taken.add(k)}
  const B=rounds.map(r=>shuf(r).map(k=>({n:k.n,q:[0,1,2,3,4].map(lv=>makeQ(k,lv,sn))})));
  rounds.flat().forEach(k=>sn.c.push(k.n[2]));if(H)H.gA=[...sn.A];delete sn.T;delete sn.A;delete sn.SA;newSeen={q:sn.q.slice(q0),c:rounds.flat().map(k=>k.n[2])};sn.c=[...new Set(sn.c.reverse())].reverse().slice(-60);sn.q=[...new Set(sn.q.reverse())].reverse().slice(-3000);try{seenPut(JSON.stringify(sn))}catch(e){}return B;
@@ -589,7 +589,7 @@ const TTS='speechSynthesis'in window&&'SpeechSynthesisUtterance'in window;
 const MALE=/lukas|lukáš|filip|antonin|antonín|jakub|ryan|guy|thomas|daniel|george|arthur|oliver|brian|christopher|eric|male|muž|\bman\b/i;
 const ttsOn=()=>{const v=localStorage.getItem('kvizzoOnTts2');return TTS&&v!=='0'}; // hlas číta na každom zariadení (dá sa vypnúť 🔇)
 if(TTS){const un=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}document.removeEventListener('click',un,true)};document.addEventListener('click',un,true)} // iPhone: odomkne hlas pri prvom ťuknutí
-function say(t,done,q){if(!ttsOn())return;try{if(!q)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),lg=['sk-SK','cs-CZ','en-GB'][li()];u.lang=lg;const vs=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(lg.slice(0,2))),ch=vs.find(x=>x.name===pref.voice),m=vs.find(x=>MALE.test(x.name)),v=ch||m||vs[0];if(v)u.voice=v;u.pitch=(ch||m)?1:.75;u.rate=.95;if(done)u.onend=()=>setTimeout(done,150);speechSynthesis.speak(u)}catch(e){}}
+function say(t,done,q){if(!ttsOn())return;try{if(!q)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,'')),lg=['sk-SK','cs-CZ','en-GB'][li()];u.lang=lg;const vs=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(lg.slice(0,2))),ch=vs.find(x=>x.name===pref.voice),m=vs.find(x=>MALE.test(x.name)),v=ch||m||vs[0];if(v)u.voice=v;u.pitch=(ch||m)?1:.75;u.rate=.95;if(done)u.onend=()=>setTimeout(done,150);speechSynthesis.speak(u)}catch(e){}}
 const vBtn=()=>TTS?`<button class="ib" type="button" data-tts="1" style="height:32px;padding:0 10px">${ttsOn()?'🔊':'🔇'}</button>`:'';
 let ttsUnl=false;document.addEventListener('click',()=>{if(ttsUnl||!TTS)return;ttsUnl=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true); // iPhone pustí hlas až po prvom ťuknutí
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tts]');if(!b)return;localStorage.setItem('kvizzoOnTts2',ttsOn()?'0':'1');if(!ttsOn())try{speechSynthesis.cancel()}catch(x){}else if(S&&S.ph==='read')say(S.q.t[li()]);document.querySelectorAll('[data-tts]').forEach(x=>x.textContent=ttsOn()?'🔊':'🔇')});
