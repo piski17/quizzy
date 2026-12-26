@@ -312,7 +312,7 @@ let AC=null;const beep=(f,d,t='sine',v=.08)=>{try{AC=AC||new(window.AudioContext
 const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
 const sk=a=>String(a).split('|')[0],isNum=a=>/^[\d\s.,–-]+(%|\s*\w{0,6})?$/.test(sk(a).trim()),wc=a=>sk(a).trim().split(/\s+/).length;
 function makeQ(k,lv,sn){
- const nw=x=>!sn.T.has(nid(x[0][2]))&&!sn.A.has(aid(x));let fresh=k.q[lv].filter(nw);for(const d of [1,-1,2,-2,3,-3,4,-4])if(!fresh.length&&k.q[lv+d])fresh=k.q[lv+d].filter(nw); // ak sú otázky úrovne odohrané, vezme neodohranú z vedľajšej
+ if(!sn.SA)sn.SA=seenA(sn.q);const nw=x=>!sn.T.has(nid(x[0][2]))&&!sn.A.has(aid(x))&&!sn.SA.has(k.n[2]+'|'+aid(x));let fresh=k.q[lv].filter(nw);for(const d of [1,-1,2,-2,3,-3,4,-4])if(!fresh.length&&k.q[lv+d])fresh=k.q[lv+d].filter(nw); // ak sú otázky úrovne odohrané, vezme neodohranú z vedľajšej
  if(!fresh.length)fresh=k.q[lv].filter(x=>!sn.A.has(aid(x)));const it=shuf(fresh.length?fresh:k.q[lv])[0],ok=it[1][0];sn.q.push(qid(k,it));sn.T.add(nid(it[0][2]));sn.A.add(aid(it));let wr=it[1].slice(1);
  if(wr.length<3){ // zlé možnosti z odpovedí podobného typu (číslo k číslu, meno k menu)
   const g=grp(k),src=[k,...KAT.filter(x=>x!==k&&g&&grp(x)===g)],seen=new Set([sk(ok)]);
@@ -322,17 +322,18 @@ function makeQ(k,lv,sn){
 }
 const SEEN='kvizzoOnSeen';const SEENK=['trivio1seen','kvizzoOnSeen'],uq=a=>a.filter((v,i)=>a.lastIndexOf(v)===i); // jedna spoločná pamäť odohraných otázok pre hru na jednom zariadení aj online
 function seenGet(){const o={q:[],c:[]};SEENK.forEach(k=>{try{const x=JSON.parse(localStorage.getItem(k));if(x){o.q.push(...(x.q||[]));o.c.push(...(x.c||[]))}}catch(e){}});return{q:uq(o.q),c:uq(o.c)}}
-const seenPut=j=>SEENK.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}});
+const seenPut=j=>{SEENK.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}});if(window.QSeen)QSeen.push(j)};
 
 const qid=(k,it)=>k.n[2]+'|'+it[0][2];
 const nid=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),sid=x=>nid(String(x).slice(String(x).indexOf('|')+1)),aid=it=>nid(String(it[1][0]).split('|').pop()); // rovnaká otázka/odpoveď aj v inej téme = opakovanie
+let TAm=null;const tA=()=>{if(!TAm){TAm=new Map();KAT.forEach(k=>k.q.flat().forEach(x=>TAm.set(nid(x[0][2]),k.n[2]+'|'+aid(x))))}return TAm};const seenA=q=>new Set(q.map(x=>tA().get(sid(x))).filter(Boolean)); // tá istá odpoveď v tej istej téme = rovnaká otázka inak sformulovaná
 let newSeen=null;
 function makeBoards(){ // otázky a témy z posledných hier idú na koniec, aby sa neopakovali
  const own=seenGet(),oth=Object.values((H&&H.pseen)||{}),sn={q:[].concat(...oth.map(x=>x.q),own.q),c:[].concat(...oth.map(x=>x.c),own.c)},q0=sn.q.length;sn.T=new Set(sn.q.map(sid));sn.A=new Set();const age=k=>{const i=sn.c.lastIndexOf(k.n[2]);return i<0?-1:i};
  const un=k=>k.q.flat().filter(x=>!sn.T.has(nid(x[0][2]))).length,pool=shuf(KAT.filter(k=>!/^(Slovakia|Czechia)$/.test(k.n[2]))).sort((a,b)=>Math.min(un(b),10)-Math.min(un(a),10)||age(a)-age(b)),rounds=[[],[]],taken=new Set();
  for(const r of rounds)for(const k of pool){if(r.length>=6)break;if(taken.has(k))continue;const g=grp(k);if(g&&r.some(x=>grp(x)===g))continue;r.push(k);taken.add(k)}
  const B=rounds.map(r=>shuf(r).map(k=>({n:k.n,q:[0,1,2,3,4].map(lv=>makeQ(k,lv,sn))})));
- rounds.flat().forEach(k=>sn.c.push(k.n[2]));if(H)H.gA=[...sn.A];delete sn.T;delete sn.A;newSeen={q:sn.q.slice(q0),c:rounds.flat().map(k=>k.n[2])};sn.c=[...new Set(sn.c.reverse())].reverse().slice(-60);sn.q=[...new Set(sn.q.reverse())].reverse().slice(-3000);try{seenPut(JSON.stringify(sn))}catch(e){}return B;
+ rounds.flat().forEach(k=>sn.c.push(k.n[2]));if(H)H.gA=[...sn.A];delete sn.T;delete sn.A;delete sn.SA;newSeen={q:sn.q.slice(q0),c:rounds.flat().map(k=>k.n[2])};sn.c=[...new Set(sn.c.reverse())].reverse().slice(-60);sn.q=[...new Set(sn.q.reverse())].reverse().slice(-3000);try{seenPut(JSON.stringify(sn))}catch(e){}return B;
 }
 
 /* stav */

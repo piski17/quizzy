@@ -307,13 +307,14 @@ function keepNames(){for(let i=0;i<pref.n;i++){const el=$('pn'+i);if(el)pref.nam
 const SEEN='trivio1seen';
 const SEENK=['trivio1seen','kvizzoOnSeen'],uq=a=>a.filter((v,i)=>a.lastIndexOf(v)===i); // jedna spoločná pamäť odohraných otázok pre hru na jednom zariadení aj online
 function seenGet(){const o={q:[],c:[]};SEENK.forEach(k=>{try{const x=JSON.parse(localStorage.getItem(k));if(x){o.q.push(...(x.q||[]));o.c.push(...(x.c||[]))}}catch(e){}});return{q:uq(o.q),c:uq(o.c)}}
-const seenPut=j=>SEENK.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}});
+const seenPut=j=>{SEENK.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}});if(window.QSeen)QSeen.push(j)};
 
 function seenSet(o){o.q=uq(o.q).slice(-3000);o.c=uq(o.c).slice(-60);seenPut(JSON.stringify(o));}
 const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
 const qid=(k,x)=>k.n[2]+'|'+x[0][2];
 const nid=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),sid=x=>nid(String(x).slice(String(x).indexOf('|')+1)),aid=it=>nid(String(it[1][0]).split('|').pop()); // rovnaká otázka/odpoveď aj v inej téme = opakovanie
-function makeBoard(cats,sn){if(!sn.T){sn.T=new Set(sn.q.map(sid));sn.A=new Set()}return cats.map(k=>({n:k.n,q:k.q.map((lv,li)=>{const nw=x=>!sn.T.has(nid(x[0][2]))&&!sn.A.has(aid(x));let fresh=lv.filter(nw);for(const d of [1,-1,2,-2,3,-3,4,-4])if(!fresh.length&&k.q[li+d])fresh=k.q[li+d].filter(nw);if(!fresh.length)fresh=lv.filter(x=>!sn.A.has(aid(x)));const x=rnd(fresh.length?fresh:lv);sn.q.push(qid(k,x));sn.T.add(nid(x[0][2]));sn.A.add(aid(x));return x})}))}
+let TAm=null;const tA=()=>{if(!TAm){TAm=new Map();KAT.forEach(k=>k.q.flat().forEach(x=>TAm.set(nid(x[0][2]),k.n[2]+'|'+aid(x))))}return TAm};const seenA=q=>new Set(q.map(x=>tA().get(sid(x))).filter(Boolean)); // tá istá odpoveď v tej istej téme = rovnaká otázka inak sformulovaná
+function makeBoard(cats,sn){if(!sn.T){sn.T=new Set(sn.q.map(sid));sn.A=new Set()}if(!sn.SA)sn.SA=seenA(sn.q);return cats.map(k=>({n:k.n,q:k.q.map((lv,li)=>{const nw=x=>!sn.T.has(nid(x[0][2]))&&!sn.A.has(aid(x))&&!sn.SA.has(k.n[2]+'|'+aid(x));let fresh=lv.filter(nw);for(const d of [1,-1,2,-2,3,-3,4,-4])if(!fresh.length&&k.q[li+d])fresh=k.q[li+d].filter(nw);if(!fresh.length)fresh=lv.filter(x=>!sn.A.has(aid(x)));const x=rnd(fresh.length?fresh:lv);sn.q.push(qid(k,x));sn.T.add(nid(x[0][2]));sn.A.add(aid(x));return x})}))}
 function newGame(){
  keepNames();
  let pl=[...Array(pref.n)].map((_,i)=>({n:pref.names[i]||(L().player+' '+(i+1)),c:COL[i],s:0}));
@@ -324,7 +325,7 @@ function newGame(){
  const order=[...shuf(rounds[0]),...shuf(rounds[1])];
  const boards=[makeBoard(order.slice(0,6),sn),makeBoard(order.slice(6,12),sn)];
  order.forEach(k=>sn.c.push(k.n[2]));
- const finF=FINALE.filter(f=>!sn.T.has(nid(f[1][2]))&&!sn.A.has(nid(String(f[2][0]).split('|').pop()))),fin=rnd(finF.length?finF:FINALE);sn.q.push('F|'+fin[1][2]);delete sn.T;delete sn.A;seenSet(sn);
+ const finF=FINALE.filter(f=>!sn.T.has(nid(f[1][2]))&&!sn.A.has(nid(String(f[2][0]).split('|').pop()))),fin=rnd(finF.length?finF:FINALE);sn.q.push('F|'+fin[1][2]);delete sn.T;delete sn.A;delete sn.SA;seenSet(sn);
  const ci=pl.length>1&&!pref.tm?pl.findIndex(p=>QChamp.is(p.n)):-1; // šampión začína
  G={tm:!!pref.tm,pl,boards,round:0,used:[],dd:ddCells(0),turn:ci>=0?ci:Math.floor(Math.random()*pl.length),fin,over:false,intro:true};
  save();board();
