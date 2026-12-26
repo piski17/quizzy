@@ -236,7 +236,7 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="conf" id="conf"></div>
 
-<script src="fx.js"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script>
+<script src="fx.js"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script><script src="otazky10.js"></script>
 <script>
 {
 const KEY='trivio1',COL=['#f0a46c','#7fb7d9','#7ccfa0','#e59aa8','#a9d4f5','#c9a0e8'];
@@ -310,7 +310,7 @@ function seenGet(){const o={q:[],c:[]};SEENK.forEach(k=>{try{const x=JSON.parse(
 const seenPut=j=>{SEENK.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}});if(window.QSeen)QSeen.push(j)};
 
 function seenSet(o){o.q=uq(o.q).slice(-3000);o.c=uq(o.c).slice(-60);seenPut(JSON.stringify(o));}
-const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
+const GRP={Sport:'s','Football clubs':'s',Footballers:'s','Ice hockey':'s',Olympics:'s',Tennis:'s','Formula 1':'s',Basketball:'s','Winter sports':'s','Cristiano Ronaldo':'s','Lionel Messi':'s','Michael Jordan':'s','Usain Bolt':'s','Jaromír Jágr':'s',Movies:'f',Actors:'f','Movie characters':'f',Superheroes:'f','Video games':'g',Music:'m','Singers and bands':'m'},grp=k=>GRP[k.n[2]]||'';
 const qid=(k,x)=>k.n[2]+'|'+x[0][2];
 const nid=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,''),sid=x=>nid(String(x).slice(String(x).indexOf('|')+1)),aid=it=>nid(String(it[1][0]).split('|').pop()); // rovnaká otázka/odpoveď aj v inej téme = opakovanie
 let TAm=null;const tA=()=>{if(!TAm){TAm=new Map();KAT.forEach(k=>k.q.flat().forEach(x=>TAm.set(nid(x[0][2]),k.n[2]+'|'+aid(x))))}return TAm};const seenA=q=>new Set(q.map(x=>tA().get(sid(x))).filter(Boolean)); // tá istá odpoveď v tej istej téme = rovnaká otázka inak sformulovaná
