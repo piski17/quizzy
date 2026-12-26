@@ -48,7 +48,7 @@ window.QTab={
  key:n=>String(n||'').trim().toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,40)||'_',
  Q:'quizzyTabQ',
  async get(){const r=await fetch(this.db+'.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{};
-  return Object.values(d).filter(x=>x&&x.n).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
+  return Object.values(d).filter(x=>x&&x.n&&+x.games>0).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
  async send(g){const r0=await fetch(this.db+'.json',{cache:'no-store'});if(!r0.ok)throw Error(r0.status);const cur=await r0.json()||{};
   const inc=v=>({'.sv':{increment:v}}),u={};
   g.pl.forEach(p=>{const k=p.k?this.key(p.k):this.key(p.n),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);

@@ -1,4 +1,4 @@
-const C='kvizzo-v81';const F=['./','index.html','jedno.html','otazky.js','otazky2.js','otazky3.js','otazky4.js','otazky5.js','otazky6.js','otazky7.js','otazky8.js','otazky9.js','fx.js','manifest.webmanifest','icon-192.png','icon-512.png','online.html','lib/mqtt.min.js','lib/qrcode.js'];
+const C='kvizzo-v82';const F=['./','index.html','jedno.html','otazky.js','otazky2.js','otazky3.js','otazky4.js','otazky5.js','otazky6.js','otazky7.js','otazky8.js','otazky9.js','fx.js','manifest.webmanifest','icon-192.png','icon-512.png','online.html','lib/mqtt.min.js','lib/qrcode.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin))return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
