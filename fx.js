@@ -51,14 +51,14 @@ window.QTab={
   return Object.values(d).filter(x=>x&&x.n).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
  async send(g){const r0=await fetch(this.db+'.json',{cache:'no-store'});if(!r0.ok)throw Error(r0.status);const cur=await r0.json()||{};
   const inc=v=>({'.sv':{increment:v}}),u={};
-  g.pl.forEach(p=>{const k=this.key(p.n),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
+  g.pl.forEach(p=>{const k=p.k?this.key(p.k):this.key(p.n),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
    if(!c||c.best==null||(p.s|0)>c.best)u[k+'/best']=p.s|0});
   const r=await fetch(this.db+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)});if(!r.ok)throw Error(r.status)},
  qGet(){try{return JSON.parse(localStorage.getItem(this.Q))||[]}catch(e){return[]}},
  qSet(a){try{a.length?localStorage.setItem(this.Q,JSON.stringify(a.slice(-30))):localStorage.removeItem(this.Q)}catch(e){}},
  /* pl:[{n,s}], party = hra aspoň 2 hráčov; výhra = najvyššie skóre */
  add(pl,party,id){if(!pl||!pl.length)return;const top=Math.max(...pl.map(p=>p.s|0));
-  let sent=[];try{sent=JSON.parse(localStorage.getItem('quizzyTabSent'))||[]}catch(e){}const q=this.qGet();if(id&&(q.some(x=>x.id===id)||sent.includes(id)))return;if(id)try{localStorage.setItem('quizzyTabSent',JSON.stringify(sent.concat(id).slice(-50)))}catch(e){}q.push({id:id||Date.now(),pl:pl.map(p=>({n:p.n,s:p.s|0,w:party&&(p.s|0)===top}))});this.qSet(q);return this.flush()},
+  let sent=[];try{sent=JSON.parse(localStorage.getItem('quizzyTabSent'))||[]}catch(e){}const q=this.qGet();if(id&&(q.some(x=>x.id===id)||sent.includes(id)))return;if(id)try{localStorage.setItem('quizzyTabSent',JSON.stringify(sent.concat(id).slice(-50)))}catch(e){}q.push({id:id||Date.now(),pl:pl.map(p=>({n:p.n,k:p.k||'',s:p.s|0,w:party&&(p.s|0)===top}))});this.qSet(q);return this.flush()},
  async flush(){if(this._f)return this._f;this._f=(async()=>{let q=this.qGet();while(q.length){try{await this.send(q[0])}catch(e){break}q=this.qGet().filter(x=>x.id!==q[0].id);this.qSet(q)}})();try{await this._f}finally{this._f=null}},
  html(rows,l,cols){const c=cols||['best','wins','total','games'];const th={best:l.tBest,wins:l.tWins,total:l.tTotal,games:l.tGames};const e=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const td=(r,k)=>k==='wins'?`<td><b>${r.wins}</b></td>`:k==='total'?`<td class="${r.total<0?'neg':''}">${r.total} €</td>`:k==='best'?`<td>${r.best} €</td>`:`<td>${r.games}</td>`;
