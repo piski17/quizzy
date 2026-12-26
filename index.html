@@ -236,7 +236,7 @@ body.tv .app{max-width:1600px}body.tv .qtext{font-size:clamp(34px,3.6vw,60px)}bo
    <div class="logo">QUIZ<b>ZY</b><small data-t="sub"></small></div>
    <div class="langs sm" id="langs"></div>
    <p class="lead" data-t="lead"></p>
-   <label class="fld"><span data-t="yourName"></span><input id="nm" maxlength="14" autocomplete="nickname"></label>
+   <label class="fld"><span data-t="yourName"></span><input id="nm" maxlength="14" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" name="quizzy-hrac"></label>
    <label style="display:flex;gap:10px;align-items:center;justify-content:center;font-weight:700;cursor:pointer;margin:2px 0 6px"><input type="checkbox" id="hostPlay" style="width:22px;height:22px;accent-color:var(--or)"><span data-t="hostPlayL"></span></label>
    <button class="btn" id="bCreate" type="button" data-t="create"></button>
    <button class="btn gh" id="bTeam" type="button" data-t="teamB"></button>
@@ -341,7 +341,7 @@ const show=id=>{['sHome','sLobby','sBoard','sQ','sEnd'].forEach(s=>$(s).hidden=s
 function i18n(){const l=L();document.querySelectorAll('[data-t]').forEach(e=>e.textContent=l[e.dataset.t]);document.documentElement.lang=lang;
  $('langs').innerHTML=[['sk','SK'],['cs','CZ'],['en','EN']].map(([k,n])=>`<button type="button" data-l="${k}" class="${lang===k?'on':''}">${n}</button>`).join('')}
 $('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;pref.lang=lang;try{localStorage.setItem('trivio1p',JSON.stringify(pref))}catch(x){}i18n()};
-$('nm').value=localStorage.getItem('kvizzoName')||(pref.names&&pref.names[0])||'';
+$('nm').value=localStorage.getItem('kvizzoName')||(pref.names&&pref.names[0])||'';{const v0=$('nm').value;setTimeout(()=>{if(localStorage.getItem('kvizzoName')&&$('nm').value!==v0&&document.activeElement!==$('nm'))$('nm').value=v0},600);$('nm').addEventListener('input',()=>{const n=$('nm').value.trim().slice(0,14);if(n)localStorage.setItem('kvizzoName',n)})} // meno sa pamätá, prehliadač ho neprepíše
 if(qs.get('k'))$('code').value=qs.get('k').replace(/\D/g,'').slice(0,4);
 const err=t=>{$('err').textContent=t||''};
 const net=t=>{$('net').hidden=!t;$('net').textContent=t||''};
