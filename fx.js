@@ -65,7 +65,7 @@ window.QTab={
  async flush(){if(this._f)return this._f;this._f=(async()=>{let q=this.qGet();while(q.length){try{await this.send(q[0])}catch(e){break}q=this.qGet().filter(x=>x.id!==q[0].id);this.qSet(q)}})();try{await this._f}finally{this._f=null}},
  html(rows,l,cols){const c=cols||['best','wins','total','games'];const th={best:l.tBest,wins:l.tWins,total:l.tTotal,games:l.tGames};const e=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const td=(r,k)=>k==='wins'?`<td><b>${r.wins}</b></td>`:k==='total'?`<td class="${r.total<0?'neg':''}">${r.total} €</td>`:k==='best'?`<td>${r.best} €</td>`:`<td>${r.games}</td>`;
-  const g=this.grp(),cap=g?`<div class="tabg">🏷️ ${e(g)} · <a href="?tabulka=">${l.tName==='Player'?'back to main table':'späť na hlavnú tabuľku'}</a></div>`:'';
+  const g=this.grp(),cap=g?`<div class="tabg">🏷️ ${e(g)}</div>`:'';
   return cap+`<div class="tabw"><table class="tab"><thead><tr><th>#</th><th>${l.tName}</th>${c.map(k=>`<th>${th[k]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,100).map((r,i)=>`<tr${i===0?' class="top"':''}><td>${i===0?'👑':i+1}</td><td class="nm">${e(r.n)}</td>${c.map(k=>td(r,k)).join('')}</tr>`).join('')}</tbody></table></div>`}
 };
 try{localStorage.removeItem('kvizzoOnTab');localStorage.removeItem('trivio1tab')}catch(e){}
