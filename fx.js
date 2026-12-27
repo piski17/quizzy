@@ -108,6 +108,10 @@ window.QTab={
   const pf=t.u||t.g?'':cur._moved?'v~':'';g.pl.forEach(p=>{const k=pf+(p.k?this.key(p.k):this.key(p.n)),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
    if(!c||c.best==null||(p.s|0)>c.best)u[k+'/best']=p.s|0});
   const r=await fetch(U.b+'.json'+U.a,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)});if(!r.ok)throw Error(r.status)},
+ /* vymazanie skóre: iba v tabuľke partie (nie vo verejnej) */
+ async clear(){const t=this.tgt();if(!t.u&&!t.g)return;const U=await this.url(t);const r=await fetch(U.b+'.json'+U.a,{method:'DELETE'});if(!r.ok)throw Error(r.status)},
+ clrBtn(el,l,again){const t=this.tgt();if(!el||(!t.u&&!t.g)||(t.g&&t.g.startsWith('nasa-')))return;const b=document.createElement('button');b.type='button';b.className='qpD';b.style.display='block';b.style.margin='4px auto 12px';b.textContent='🗑️ '+(l.tClr||'Vymazať tabuľku');
+  b.onclick=async()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent=l.tClr2||'Naozaj vymazať? Ťukni znova';b.classList.add('sure');return}b.disabled=true;try{await this.clear();again&&again()}catch(e){b.textContent=l.tErr||'Error'}};el.after(b)},
  qGet(){try{return JSON.parse(localStorage.getItem(this.Q))||[]}catch(e){return[]}},
  qSet(a){try{a.length?localStorage.setItem(this.Q,JSON.stringify(a.slice(-30))):localStorage.removeItem(this.Q)}catch(e){}},
  /* pl:[{n,s}], party = hra aspoň 2 hráčov; výhra = najvyššie skóre */

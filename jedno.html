@@ -532,7 +532,7 @@ function end(){
 function tabAdd(){if(G&&G.tm)return;QTab.add(G.pl.map(p=>({n:p.n,s:p.s})),G.pl.length>1,'j'+(G.id||(G.id=Date.now())))}
 function tabShow(){const l=L();
  sheet(`<h2>📋 ${l.tabB}</h2><p class="small" style="margin-bottom:12px">${l.tInfo}</p><div id="tabB"><p class="who">${l.tLoad}</p></div>`);
- QTab.flush().then(()=>QTab.get()).then(r=>{const b=$('tabB');if(b)b.innerHTML=r.length?QTab.html(r,l):`<p class="who">${l.tEmpty}</p>`}).catch(()=>{const b=$('tabB');if(b)b.innerHTML=`<p class="who">${l.tErr}</p>`})}
+ QTab.flush().then(()=>QTab.get()).then(r=>{const b=$('tabB');if(b){b.innerHTML=r.length?QTab.html(r,l):`<p class="who">${l.tEmpty}</p>`;if(r.length)QTab.clrBtn(b,l,tabShow)}}).catch(()=>{const b=$('tabB');if(b)b.innerHTML=`<p class="who">${l.tErr}</p>`})}
 function newGameKeep(){const names=pref.names.slice();startScr();names.forEach((n,i)=>{const e=$('pn'+i);if(e)e.value=n});newGame()}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('conf');c.innerHTML='';for(let i=0;i<70;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=rnd(COL);e.style.animationDuration=(2+Math.random()*2)+'s';e.style.animationDelay=Math.random()*.8+'s';c.append(e)}setTimeout(()=>c.innerHTML='',5000)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true;
