@@ -63,16 +63,33 @@ window.QParty={
  async importMain(n,drop){const r=await fetch(QTab.db+'.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{},rows={};
   Object.entries(d).forEach(([k,x])=>{if(!/^[pv_]/.test(k)&&x&&x.n&&!(drop||[]).includes(String(x.n).trim().toLowerCase()))rows[k]=x});const id=await this.create(n,rows);
   await fetch(QTab.db+'/_moved.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:'true'});return id},
- T(l){return l&&l.tName==='Player'?{p:'Party',none:'No party (public table)',nw:'+ New party',ask:'Name of the new party (e.g. Friends):',imp:'Move the current table into my party',impN:'Our party',del:'🗑️ Delete this party',del2:'Really delete the party and its table? Tap again.',err:'It did not work. Check your connection and try again.',info:'Results of games you create go into the selected party. Each party has its own table and only you can see your parties.'}:{p:'Partia',none:'Bez partie (verejná tabuľka)',nw:'+ Nová partia',ask:'Názov novej partie (napr. Kamaráti):',imp:'Preniesť doterajšiu tabuľku do mojej partie',impN:'Naša partia',del:'🗑️ Vymazať túto partiu',del2:'Naozaj vymazať partiu aj s tabuľkou? Ťukni znova.',err:'Nepodarilo sa. Skontroluj internet a skús znova.',info:'Výsledky hier, ktoré vytvoríš, idú do vybranej partie. Každá partia má vlastnú tabuľku a tvoje partie vidíš iba ty.'}},
+ T(l){return l&&l.tName==='Player'?{p:'Party',none:'Public table',nw:'+ New party',ask:'Name of the new party (e.g. Friends):',imp:'Move the current table into my party',impN:'Our party',del:'🗑️ Delete this party',del2:'Really delete the party and its table? Tap again.',err:'It did not work. Check your connection and try again.',info:'Results of games you create go into the selected party. Each party has its own table and only you can see your parties.'}:{p:'Partia',none:'Verejná tabuľka',nw:'+ Nová partia',ask:'Názov novej partie (napr. Kamaráti):',imp:'Preniesť doterajšiu tabuľku do mojej partie',impN:'Naša partia',del:'🗑️ Vymazať túto partiu',del2:'Naozaj vymazať partiu aj s tabuľkou? Ťukni znova.',err:'Nepodarilo sa. Skontroluj internet a skús znova.',info:'Výsledky hier, ktoré vytvoríš, idú do vybranej partie. Každá partia má vlastnú tabuľku a tvoje partie vidíš iba ty.'}},
  /* výber partie do prvku el (online hra, keď je hráč prihlásený) */
- async box(el,l,done){if(!el||!QAuth.on())return;const T=this.T(l),c=this.cur();el.innerHTML=`<p class="small">${T.p}: …</p>`;
-  try{const [ps,mv]=await Promise.all([this.list(),this.moved()]);const sel=c&&ps.some(p=>p.id===c.id)?c.id:'';if(c&&!sel)this.set('');
+ async box(el,l,done){if(!el||!QAuth.on())return;const T=this.T(l),c=this.cur();if(!el.innerHTML)el.innerHTML=`<div class="qp"><div class="qpH">👥 ${T.p}</div><p class="qpI">…</p></div>`;
+  try{const ps=await this.list();const sel=c&&ps.some(p=>p.id===c.id)?c.id:'';if(c&&!sel)this.set('');
    const o=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-   el.innerHTML=`<label class="small" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">👥 ${T.p}: <select id="qpSel" style="max-width:220px">${`<option value="">${T.none}</option>`+ps.map(p=>`<option value="${o(p.id)}"${p.id===sel?' selected':''}>${o(p.n)}</option>`).join('')}<option value="+">${T.nw}</option></select></label>`+(sel?`<button type="button" class="btn gh" id="qpDel" style="margin-top:6px;font-size:13px;padding:8px 12px">${T.del}</button>`:'')+(mv?'':`<button type="button" class="btn gh" id="qpImp" style="margin-top:6px;font-size:13px;padding:8px 12px">${T.imp}</button>`)+`<p class="small" style="opacity:.7;margin-top:4px">${T.info}</p>`;
-   const s=el.querySelector('#qpSel');s.onchange=async()=>{if(s.value==='+'){const n=prompt(T.ask);if(n&&n.trim()){try{await this.create(n)}catch(e){alert(T.err)}}}else{const p=ps.find(x=>x.id===s.value);this.set(p?p.id:'',p?p.n:'')}this.box(el,l,done);done&&done()};
-   const dl=el.querySelector('#qpDel');if(dl)dl.onclick=async()=>{if(!dl.dataset.ok){dl.dataset.ok=1;dl.textContent=T.del2;return}dl.disabled=true;try{await this.req('/'+sel,'DELETE');this.set('')}catch(e){alert(T.err)}this.box(el,l,done);done&&done()};const b=el.querySelector('#qpImp');if(b)b.onclick=async()=>{b.disabled=true;try{await this.importMain(T.impN,['rudy'])}catch(e){alert(T.err)}this.box(el,l,done);done&&done()};
-  }catch(e){el.innerHTML=`<p class="small">${T.err}</p>`}}
+   const chip=(id,n,ic)=>`<button type="button" class="qpC${id===sel?' on':''}" data-p="${o(id)}">${ic?ic+' ':''}${o(n)}${id===sel?' <span class="qpK">✓</span>':''}</button>`;
+   el.innerHTML=`<div class="qp"><div class="qpH">👥 ${T.p}</div><div class="qpL">${chip('',T.none,'🌍')}${ps.map(p=>chip(p.id,p.n,'🏆')).join('')}<button type="button" class="qpC qpN" data-p="+">${T.nw}</button></div>`+(sel?`<button type="button" class="qpD" id="qpDel">${T.del}</button>`:'')+`<p class="qpI">${T.info}</p></div>`;
+   el.querySelectorAll('.qpC').forEach(bt=>bt.onclick=async()=>{const v=bt.dataset.p;if(v==='+'){const n=prompt(T.ask);if(n&&n.trim()){try{await this.create(n)}catch(e){alert(T.err)}}}else{const p=ps.find(x=>x.id===v);this.set(p?p.id:'',p?p.n:'')}this.box(el,l,done);done&&done()});
+   const dl=el.querySelector('#qpDel');if(dl)dl.onclick=async()=>{if(!dl.dataset.ok){dl.dataset.ok=1;dl.textContent=T.del2;dl.classList.add('sure');return}dl.disabled=true;try{await this.req('/'+sel,'DELETE');this.set('')}catch(e){alert(T.err)}this.box(el,l,done);done&&done()};
+  }catch(e){el.innerHTML=`<div class="qp"><p class="qpI">${T.err}</p></div>`}}
 };
+/* JEDNORAZOVÝ PRESUN doterajšej verejnej tabuľky na tajný odkaz (?presun) */
+window.QMove={
+ async run(drop){const r=await fetch(QTab.db+'.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{},rows={};
+  Object.entries(d).forEach(([k,x])=>{if(!/^[pv_]/.test(k)&&x&&x.n&&!(drop||[]).includes(String(x.n).trim().toLowerCase()))rows[k]=x});
+  const a=new Uint8Array(8);crypto.getRandomValues(a);const code='nasa-'+[...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
+  const w=await fetch(QAuth.root+'/ltab/'+code+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rows)});if(!w.ok)throw Error(w.status);
+  const c=await fetch(QAuth.root+'/ltab/'+code+'.json',{cache:'no-store'});if(!c.ok||Object.keys(await c.json()||{}).length!==Object.keys(rows).length)throw Error('verify');
+  await fetch(QTab.db+'/_moved.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:'true'});
+  try{localStorage.setItem('quizzyGrp',code)}catch(e){}QParty.set('');return code},
+ ui(){if(!new URLSearchParams(location.search).has('presun'))return;const box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;background:#14202e;color:#fff;border:2px solid #f5c542;border-radius:14px;padding:16px;max-width:92vw;width:420px;text-align:center;font:15px system-ui;box-shadow:0 10px 40px #0008';
+  box.innerHTML='<b>Presun vašej tabuľky na tajný odkaz</b><p style="margin:8px 0;opacity:.85">Doterajšie výsledky (okrem Rudyho) sa presunú do tabuľky, ktorú uvidí iba ten, kto má tajný odkaz.</p><button id="qmGo" style="padding:10px 16px;border-radius:10px;border:0;background:#f5c542;font-weight:700">Presunúť</button>';document.body.append(box);
+  box.querySelector('#qmGo').onclick=async e=>{e.target.disabled=true;try{const c=await this.run(['rudy']),u=location.origin+location.pathname+'?tabulka='+c;
+   box.innerHTML=`<b>Hotovo ✓</b><p style="margin:8px 0">Toto je váš tajný odkaz. Pošli ho Ike a Mautinkovi a ulož si ho:</p><input id="qmU" readonly value="${u}" style="width:100%;padding:8px;border-radius:8px;border:0;font-size:14px"><p style="margin:10px 0 0"><button id="qmC" style="padding:10px 16px;border-radius:10px;border:0;background:#f5c542;font-weight:700">Kopírovať</button> <a href="${u}" style="color:#9cf;margin-left:10px">Otvoriť hru</a></p>`;
+   box.querySelector('#qmC').onclick=()=>{const i=box.querySelector('#qmU');i.select();try{navigator.clipboard.writeText(i.value)}catch(x){document.execCommand('copy')}}}catch(x){box.innerHTML='<b>Nepodarilo sa.</b><p>Skontroluj, či si prepísal pravidlá vo Firebase, a skús znova.</p>'}}}
+};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',()=>QMove.ui()):setTimeout(()=>QMove.ui(),0);
 window.QTab={
  db:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app/tab',
  key:n=>String(n||'').trim().toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,40)||'_',
@@ -82,12 +99,12 @@ window.QTab={
  pre(g){return g?'p~'+g+'~':''},
  /* kam idú výsledky: partia prihláseného hráča (chránená), partia z odkazu, alebo verejná tabuľka */
  tgt(){const p=QParty.cur();if(p)return{u:p.u,p:p.id};const g=this.grp();return g?{g}:{}},
- async url(t){if(t.u){const k=await QAuth.tok();if(!k)throw Error('auth');return{b:QAuth.root+'/ptab/'+t.u+'/'+t.p+'/r',a:'?auth='+encodeURIComponent(k)}}return{b:this.db,a:''}},
- async get(){const t=this.tgt(),U=await this.url(t);const r=await fetch(U.b+'.json'+U.a,{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{};const pf=t.u?'':t.g?this.pre(t.g):d._moved?'v~':'';
-  return Object.entries(d).filter(([k])=>t.u?1:pf?k.startsWith(pf):!/^[pv]~/.test(k)).map(e=>e[1]).filter(x=>x&&x.n&&+x.games>0).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).reduce((m,r)=>{const k=r.n.trim().toLowerCase(),o=m.find(x=>x.n.trim().toLowerCase()===k);if(o){o.best=Math.max(o.best,r.best);o.wins+=r.wins;o.total+=r.total;o.games+=r.games}else m.push(r);return m},[]).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
+ async url(t){if(t.u){const k=await QAuth.tok();if(!k)throw Error('auth');return{b:QAuth.root+'/ptab/'+t.u+'/'+t.p+'/r',a:'?auth='+encodeURIComponent(k)}}return t.g?{b:QAuth.root+'/ltab/'+t.g,a:''}:{b:this.db,a:''}},
+ async get(){const t=this.tgt(),U=await this.url(t);const r=await fetch(U.b+'.json'+U.a,{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{};const pf=t.u||t.g?'':d._moved?'v~':'';
+  return Object.entries(d).filter(([k])=>t.u||t.g?1:pf?k.startsWith(pf):!/^[pv]~/.test(k)).map(e=>e[1]).filter(x=>x&&x.n&&+x.games>0).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).reduce((m,r)=>{const k=r.n.trim().toLowerCase(),o=m.find(x=>x.n.trim().toLowerCase()===k);if(o){o.best=Math.max(o.best,r.best);o.wins+=r.wins;o.total+=r.total;o.games+=r.games}else m.push(r);return m},[]).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
  async send(g){const t=g.t||(g.g?{g:g.g}:{}),U=await this.url(t);const r0=await fetch(U.b+'.json'+U.a,{cache:'no-store'});if(!r0.ok)throw Error(r0.status);const cur=await r0.json()||{};
   const inc=v=>({'.sv':{increment:v}}),u={};
-  const pf=t.u?'':t.g?this.pre(t.g):cur._moved?'v~':'';g.pl.forEach(p=>{const k=pf+(p.k?this.key(p.k):this.key(p.n)),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
+  const pf=t.u||t.g?'':cur._moved?'v~':'';g.pl.forEach(p=>{const k=pf+(p.k?this.key(p.k):this.key(p.n)),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
    if(!c||c.best==null||(p.s|0)>c.best)u[k+'/best']=p.s|0});
   const r=await fetch(U.b+'.json'+U.a,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)});if(!r.ok)throw Error(r.status)},
  qGet(){try{return JSON.parse(localStorage.getItem(this.Q))||[]}catch(e){return[]}},
@@ -96,7 +113,7 @@ window.QTab={
  add(pl,party,id){if(!pl||!pl.length)return;const top=Math.max(...pl.map(p=>p.s|0));
   let sent=[];try{sent=JSON.parse(localStorage.getItem('quizzyTabSent'))||[]}catch(e){}const q=this.qGet();if(id&&(q.some(x=>x.id===id)||sent.includes(id)))return;if(id)try{localStorage.setItem('quizzyTabSent',JSON.stringify(sent.concat(id).slice(-50)))}catch(e){}q.push({id:id||Date.now(),t:this.tgt(),pl:pl.map(p=>({n:p.n,k:p.k||'',s:p.s|0,w:party&&(p.s|0)===top}))});this.qSet(q);return this.flush()},
  async flush(){if(this._f)return this._f;this._f=(async()=>{let q=this.qGet();while(q.length){try{await this.send(q[0])}catch(e){break}q=this.qGet().filter(x=>x.id!==q[0].id);this.qSet(q)}})();try{await this._f}finally{this._f=null}},
- capT(){const p=QParty.cur(),t=this.tgt();return p?'👥 '+p.n:t.g?'🏷️ '+t.g:''},
+ capT(){const p=QParty.cur(),t=this.tgt();if(p)return'🏆 '+p.n;if(!t.g)return'';const m=t.g.match(/^(.+)-[a-z0-9]{8}$/),n=m?m[1]:t.g;return'🏆 '+(n==='nasa'?'Naša partia':n.charAt(0).toUpperCase()+n.slice(1).replace(/[-_]/g,' '))},
  html(rows,l,cols,capO){const c=cols||['best','wins','total','games'];const th={best:l.tBest,wins:l.tWins,total:l.tTotal,games:l.tGames};const e=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const td=(r,k)=>k==='wins'?`<td><b>${r.wins}</b></td>`:k==='total'?`<td class="${r.total<0?'neg':''}">${r.total} €</td>`:k==='best'?`<td>${r.best} €</td>`:`<td>${r.games}</td>`;
   const ct=capO!=null?capO:this.capT(),cap=ct?`<div class="tabg">${e(ct)}</div>`:'';
