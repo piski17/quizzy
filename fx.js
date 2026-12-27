@@ -43,6 +43,36 @@ window.QChamp={
  new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>n.nodeType===1&&scan(n))}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 /* SPOLOČNÁ TABUĽKA – Firebase Realtime Database (REST), všetky hry odkiaľkoľvek */
+/* PRIHLÁSENIE CEZ GOOGLE (Firebase Auth) – načíta sa iba pri prihlásenom hráčovi; token chráni tabuľky partií */
+window.QAuth={root:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app',
+ cfg:{apiKey:'AIzaSyCCKv1DHAEWlyO0Avgr7hlji7-7byCAxhQ',authDomain:'quizzy-6222c.firebaseapp.com',databaseURL:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app',projectId:'quizzy-6222c',appId:'1:242739949729:web:9e5e894161a5782b4a00e0'},
+ js:src=>new Promise((r,j)=>{const x=document.createElement('script');x.src=src;x.onload=r;x.onerror=j;document.head.append(x)}),
+ on(){try{return!!localStorage.getItem('quizzyG')}catch(e){return false}},
+ user(){if(this._u)return this._u;this._u=(async()=>{if(!this.on())return null;try{if(!(window.firebase&&firebase.auth)){await this.js('lib/fb-app.js');await this.js('lib/fb-auth.js')}if(!firebase.apps.length)firebase.initializeApp(this.cfg);
+  const u=await new Promise(r=>{const t=setTimeout(()=>r(null),10000);const off=firebase.auth().onAuthStateChanged(x=>{clearTimeout(t);off();r(x)})});if(u)try{localStorage.setItem('quizzyUid',u.uid)}catch(e){}return u}catch(e){return null}})();return this._u},
+ async tok(){const u=await this.user();return u?u.getIdToken():null}};
+/* PARTIE: prihlásený hráč má pod svojím účtom viac partií, každá s vlastnou tabuľkou (/ptab/{uid}/{partia}) */
+window.QParty={
+ cur(){try{const u=localStorage.getItem('quizzyUid'),id=localStorage.getItem('quizzyParty');return QAuth.on()&&u&&id?{u,id,n:localStorage.getItem('quizzyPartyN')||''}:null}catch(e){return null}},
+ set(id,n){try{if(id){localStorage.setItem('quizzyParty',id);localStorage.setItem('quizzyPartyN',n||'')}else{localStorage.removeItem('quizzyParty');localStorage.removeItem('quizzyPartyN')}}catch(e){}},
+ async req(path,m,body){const u=await QAuth.user(),k=u&&await u.getIdToken();if(!k)throw Error('auth');const r=await fetch(QAuth.root+'/ptab/'+u.uid+path+'.json?auth='+encodeURIComponent(k),m?{method:m,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.json()},
+ async list(){const d=await this.req('')||{};return Object.entries(d).map(([id,x])=>({id,n:String(x&&x.n||id),c:+(x&&x.c)||0})).sort((a,b)=>a.c-b.c)},
+ async create(n,rows){n=String(n||'').trim().slice(0,30);if(!n)return null;const id=Math.random().toString(36).slice(2,10);await this.req('/'+id,'PUT',{n,c:Date.now(),r:rows||null});this.set(id,n);return id},
+ /* jednorazovo: doterajšia verejná tabuľka sa presunie do partie (verejná potom začne odznova) */
+ async moved(){const r=await fetch(QTab.db+'/_moved.json',{cache:'no-store'});return r.ok&&!!(await r.json())},
+ async importMain(n,drop){const r=await fetch(QTab.db+'.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{},rows={};
+  Object.entries(d).forEach(([k,x])=>{if(!/^[pv_]/.test(k)&&x&&x.n&&!(drop||[]).includes(String(x.n).trim().toLowerCase()))rows[k]=x});const id=await this.create(n,rows);
+  await fetch(QTab.db+'/_moved.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:'true'});return id},
+ T(l){return l&&l.tName==='Player'?{p:'Party',none:'No party (public table)',nw:'+ New party',ask:'Name of the new party (e.g. Friends):',imp:'Move the current table into my party',impN:'Our party',err:'It did not work. Check your connection and try again.',info:'Results of games you create go into the selected party. Each party has its own table and only you can see your parties.'}:{p:'Partia',none:'Bez partie (verejná tabuľka)',nw:'+ Nová partia',ask:'Názov novej partie (napr. Kamaráti):',imp:'Preniesť doterajšiu tabuľku do mojej partie',impN:'Naša partia',err:'Nepodarilo sa. Skontroluj internet a skús znova.',info:'Výsledky hier, ktoré vytvoríš, idú do vybranej partie. Každá partia má vlastnú tabuľku a tvoje partie vidíš iba ty.'}},
+ /* výber partie do prvku el (online hra, keď je hráč prihlásený) */
+ async box(el,l,done){if(!el||!QAuth.on())return;const T=this.T(l),c=this.cur();el.innerHTML=`<p class="small">${T.p}: …</p>`;
+  try{const [ps,mv]=await Promise.all([this.list(),this.moved()]);const sel=c&&ps.some(p=>p.id===c.id)?c.id:'';if(c&&!sel)this.set('');
+   const o=x=>String(x).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+   el.innerHTML=`<label class="small" style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">👥 ${T.p}: <select id="qpSel" style="max-width:220px">${`<option value="">${T.none}</option>`+ps.map(p=>`<option value="${o(p.id)}"${p.id===sel?' selected':''}>${o(p.n)}</option>`).join('')}<option value="+">${T.nw}</option></select></label>`+(mv?'':`<button type="button" class="btn gh" id="qpImp" style="margin-top:6px;font-size:13px;padding:8px 12px">${T.imp}</button>`)+`<p class="small" style="opacity:.7;margin-top:4px">${T.info}</p>`;
+   const s=el.querySelector('#qpSel');s.onchange=async()=>{if(s.value==='+'){const n=prompt(T.ask);if(n&&n.trim()){try{await this.create(n)}catch(e){alert(T.err)}}}else{const p=ps.find(x=>x.id===s.value);this.set(p?p.id:'',p?p.n:'')}this.box(el,l,done);done&&done()};
+   const b=el.querySelector('#qpImp');if(b)b.onclick=async()=>{b.disabled=true;try{await this.importMain(T.impN,['rudy'])}catch(e){alert(T.err)}this.box(el,l,done);done&&done()};
+  }catch(e){el.innerHTML=`<p class="small">${T.err}</p>`}}
+};
 window.QTab={
  db:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app/tab',
  key:n=>String(n||'').trim().toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,40)||'_',
@@ -50,26 +80,30 @@ window.QTab={
  /* vlastná tabuľka partie: odkaz ?tabulka=nazov (uloží sa v prehliadači), ?tabulka= vráti hlavnú tabuľku */
  grp(){try{const u=new URLSearchParams(location.search);if(u.has('tabulka')){const g=this.key(u.get('tabulka')).replace(/~/g,'_');g&&g!=='_'&&g!=='hlavna'?localStorage.setItem('quizzyGrp',g):localStorage.removeItem('quizzyGrp')}return localStorage.getItem('quizzyGrp')||''}catch(e){return''}},
  pre(g){return g?'p~'+g+'~':''},
- async get(){const r=await fetch(this.db+'.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{};const g=this.grp(),pf=this.pre(g);
-  return Object.entries(d).filter(([k])=>g?k.startsWith(pf):!k.startsWith('p~')).map(e=>e[1]).filter(x=>x&&x.n&&+x.games>0).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).reduce((m,r)=>{const k=r.n.trim().toLowerCase(),o=m.find(x=>x.n.trim().toLowerCase()===k);if(o){o.best=Math.max(o.best,r.best);o.wins+=r.wins;o.total+=r.total;o.games+=r.games}else m.push(r);return m},[]).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
- async send(g){const r0=await fetch(this.db+'.json',{cache:'no-store'});if(!r0.ok)throw Error(r0.status);const cur=await r0.json()||{};
+ /* kam idú výsledky: partia prihláseného hráča (chránená), partia z odkazu, alebo verejná tabuľka */
+ tgt(){const p=QParty.cur();if(p)return{u:p.u,p:p.id};const g=this.grp();return g?{g}:{}},
+ async url(t){if(t.u){const k=await QAuth.tok();if(!k)throw Error('auth');return{b:QAuth.root+'/ptab/'+t.u+'/'+t.p+'/r',a:'?auth='+encodeURIComponent(k)}}return{b:this.db,a:''}},
+ async get(){const t=this.tgt(),U=await this.url(t);const r=await fetch(U.b+'.json'+U.a,{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{};const pf=t.u?'':t.g?this.pre(t.g):d._moved?'v~':'';
+  return Object.entries(d).filter(([k])=>t.u?1:pf?k.startsWith(pf):!/^[pv]~/.test(k)).map(e=>e[1]).filter(x=>x&&x.n&&+x.games>0).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).reduce((m,r)=>{const k=r.n.trim().toLowerCase(),o=m.find(x=>x.n.trim().toLowerCase()===k);if(o){o.best=Math.max(o.best,r.best);o.wins+=r.wins;o.total+=r.total;o.games+=r.games}else m.push(r);return m},[]).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
+ async send(g){const t=g.t||(g.g?{g:g.g}:{}),U=await this.url(t);const r0=await fetch(U.b+'.json'+U.a,{cache:'no-store'});if(!r0.ok)throw Error(r0.status);const cur=await r0.json()||{};
   const inc=v=>({'.sv':{increment:v}}),u={};
-  const pf=this.pre(g.g||'');g.pl.forEach(p=>{const k=pf+(p.k?this.key(p.k):this.key(p.n)),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
+  const pf=t.u?'':t.g?this.pre(t.g):cur._moved?'v~':'';g.pl.forEach(p=>{const k=pf+(p.k?this.key(p.k):this.key(p.n)),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
    if(!c||c.best==null||(p.s|0)>c.best)u[k+'/best']=p.s|0});
-  const r=await fetch(this.db+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)});if(!r.ok)throw Error(r.status)},
+  const r=await fetch(U.b+'.json'+U.a,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)});if(!r.ok)throw Error(r.status)},
  qGet(){try{return JSON.parse(localStorage.getItem(this.Q))||[]}catch(e){return[]}},
  qSet(a){try{a.length?localStorage.setItem(this.Q,JSON.stringify(a.slice(-30))):localStorage.removeItem(this.Q)}catch(e){}},
  /* pl:[{n,s}], party = hra aspoň 2 hráčov; výhra = najvyššie skóre */
  add(pl,party,id){if(!pl||!pl.length)return;const top=Math.max(...pl.map(p=>p.s|0));
-  let sent=[];try{sent=JSON.parse(localStorage.getItem('quizzyTabSent'))||[]}catch(e){}const q=this.qGet();if(id&&(q.some(x=>x.id===id)||sent.includes(id)))return;if(id)try{localStorage.setItem('quizzyTabSent',JSON.stringify(sent.concat(id).slice(-50)))}catch(e){}q.push({id:id||Date.now(),g:this.grp(),pl:pl.map(p=>({n:p.n,k:p.k||'',s:p.s|0,w:party&&(p.s|0)===top}))});this.qSet(q);return this.flush()},
+  let sent=[];try{sent=JSON.parse(localStorage.getItem('quizzyTabSent'))||[]}catch(e){}const q=this.qGet();if(id&&(q.some(x=>x.id===id)||sent.includes(id)))return;if(id)try{localStorage.setItem('quizzyTabSent',JSON.stringify(sent.concat(id).slice(-50)))}catch(e){}q.push({id:id||Date.now(),t:this.tgt(),pl:pl.map(p=>({n:p.n,k:p.k||'',s:p.s|0,w:party&&(p.s|0)===top}))});this.qSet(q);return this.flush()},
  async flush(){if(this._f)return this._f;this._f=(async()=>{let q=this.qGet();while(q.length){try{await this.send(q[0])}catch(e){break}q=this.qGet().filter(x=>x.id!==q[0].id);this.qSet(q)}})();try{await this._f}finally{this._f=null}},
- html(rows,l,cols){const c=cols||['best','wins','total','games'];const th={best:l.tBest,wins:l.tWins,total:l.tTotal,games:l.tGames};const e=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+ capT(){const p=QParty.cur(),t=this.tgt();return p?'👥 '+p.n:t.g?'🏷️ '+t.g:''},
+ html(rows,l,cols,capO){const c=cols||['best','wins','total','games'];const th={best:l.tBest,wins:l.tWins,total:l.tTotal,games:l.tGames};const e=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const td=(r,k)=>k==='wins'?`<td><b>${r.wins}</b></td>`:k==='total'?`<td class="${r.total<0?'neg':''}">${r.total} €</td>`:k==='best'?`<td>${r.best} €</td>`:`<td>${r.games}</td>`;
-  const g=this.grp(),cap=g?`<div class="tabg">🏷️ ${e(g)}</div>`:'';
+  const ct=capO!=null?capO:this.capT(),cap=ct?`<div class="tabg">${e(ct)}</div>`:'';
   return cap+`<div class="tabw"><table class="tab"><thead><tr><th>#</th><th>${l.tName}</th>${c.map(k=>`<th>${th[k]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,100).map((r,i)=>`<tr${i===0?' class="top"':''}><td>${i===0?'👑':i+1}</td><td class="nm">${e(r.n)}</td>${c.map(k=>td(r,k)).join('')}</tr>`).join('')}</tbody></table></div>`}
 };
 try{localStorage.removeItem('kvizzoOnTab');localStorage.removeItem('trivio1tab')}catch(e){}
-QTab.grp();setTimeout(()=>QTab.flush(),1500);
+QTab.grp();if(QAuth.on())QAuth.user();setTimeout(()=>QTab.flush(),1500);
 /* PAMÄŤ ODOHRANÝCH OTÁZOK A TÉM NA SERVERI (Firebase /seen/{hráč}) – rovnaká v každom prehliadači pri prihlásení cez Google */
 window.QSeen={db:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app/seen',K:['trivio1seen','kvizzoOnSeen'],srv:null,
  id(){let i=localStorage.getItem('kvizzoOid');if(!i){i=Math.random().toString(36).slice(2,10);try{localStorage.setItem('kvizzoOid',i)}catch(e){}}return i},
