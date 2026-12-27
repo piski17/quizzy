@@ -47,25 +47,29 @@ window.QTab={
  db:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app/tab',
  key:n=>String(n||'').trim().toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,40)||'_',
  Q:'quizzyTabQ',
- async get(){const r=await fetch(this.db+'.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{};
-  return Object.values(d).filter(x=>x&&x.n&&+x.games>0).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).reduce((m,r)=>{const k=r.n.trim().toLowerCase(),o=m.find(x=>x.n.trim().toLowerCase()===k);if(o){o.best=Math.max(o.best,r.best);o.wins+=r.wins;o.total+=r.total;o.games+=r.games}else m.push(r);return m},[]).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
+ /* vlastná tabuľka partie: odkaz ?tabulka=nazov (uloží sa v prehliadači), ?tabulka= vráti hlavnú tabuľku */
+ grp(){try{const u=new URLSearchParams(location.search);if(u.has('tabulka')){const g=this.key(u.get('tabulka')).replace(/~/g,'_');g&&g!=='_'&&g!=='hlavna'?localStorage.setItem('quizzyGrp',g):localStorage.removeItem('quizzyGrp')}return localStorage.getItem('quizzyGrp')||''}catch(e){return''}},
+ pre(g){return g?'p~'+g+'~':''},
+ async get(){const r=await fetch(this.db+'.json',{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json()||{};const g=this.grp(),pf=this.pre(g);
+  return Object.entries(d).filter(([k])=>g?k.startsWith(pf):!k.startsWith('p~')).map(e=>e[1]).filter(x=>x&&x.n&&+x.games>0).map(x=>({n:String(x.n),best:+x.best||0,wins:+x.wins||0,total:+x.total||0,games:+x.games||0})).reduce((m,r)=>{const k=r.n.trim().toLowerCase(),o=m.find(x=>x.n.trim().toLowerCase()===k);if(o){o.best=Math.max(o.best,r.best);o.wins+=r.wins;o.total+=r.total;o.games+=r.games}else m.push(r);return m},[]).sort((a,b)=>b.wins-a.wins||b.total-a.total||b.best-a.best)},
  async send(g){const r0=await fetch(this.db+'.json',{cache:'no-store'});if(!r0.ok)throw Error(r0.status);const cur=await r0.json()||{};
   const inc=v=>({'.sv':{increment:v}}),u={};
-  g.pl.forEach(p=>{const k=p.k?this.key(p.k):this.key(p.n),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
+  const pf=this.pre(g.g||'');g.pl.forEach(p=>{const k=pf+(p.k?this.key(p.k):this.key(p.n)),c=cur[k];u[k+'/n']=String(p.n).trim().slice(0,30);u[k+'/games']=inc(1);u[k+'/total']=inc(p.s|0);if(p.w)u[k+'/wins']=inc(1);
    if(!c||c.best==null||(p.s|0)>c.best)u[k+'/best']=p.s|0});
   const r=await fetch(this.db+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(u)});if(!r.ok)throw Error(r.status)},
  qGet(){try{return JSON.parse(localStorage.getItem(this.Q))||[]}catch(e){return[]}},
  qSet(a){try{a.length?localStorage.setItem(this.Q,JSON.stringify(a.slice(-30))):localStorage.removeItem(this.Q)}catch(e){}},
  /* pl:[{n,s}], party = hra aspoň 2 hráčov; výhra = najvyššie skóre */
  add(pl,party,id){if(!pl||!pl.length)return;const top=Math.max(...pl.map(p=>p.s|0));
-  let sent=[];try{sent=JSON.parse(localStorage.getItem('quizzyTabSent'))||[]}catch(e){}const q=this.qGet();if(id&&(q.some(x=>x.id===id)||sent.includes(id)))return;if(id)try{localStorage.setItem('quizzyTabSent',JSON.stringify(sent.concat(id).slice(-50)))}catch(e){}q.push({id:id||Date.now(),pl:pl.map(p=>({n:p.n,k:p.k||'',s:p.s|0,w:party&&(p.s|0)===top}))});this.qSet(q);return this.flush()},
+  let sent=[];try{sent=JSON.parse(localStorage.getItem('quizzyTabSent'))||[]}catch(e){}const q=this.qGet();if(id&&(q.some(x=>x.id===id)||sent.includes(id)))return;if(id)try{localStorage.setItem('quizzyTabSent',JSON.stringify(sent.concat(id).slice(-50)))}catch(e){}q.push({id:id||Date.now(),g:this.grp(),pl:pl.map(p=>({n:p.n,k:p.k||'',s:p.s|0,w:party&&(p.s|0)===top}))});this.qSet(q);return this.flush()},
  async flush(){if(this._f)return this._f;this._f=(async()=>{let q=this.qGet();while(q.length){try{await this.send(q[0])}catch(e){break}q=this.qGet().filter(x=>x.id!==q[0].id);this.qSet(q)}})();try{await this._f}finally{this._f=null}},
  html(rows,l,cols){const c=cols||['best','wins','total','games'];const th={best:l.tBest,wins:l.tWins,total:l.tTotal,games:l.tGames};const e=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const td=(r,k)=>k==='wins'?`<td><b>${r.wins}</b></td>`:k==='total'?`<td class="${r.total<0?'neg':''}">${r.total} €</td>`:k==='best'?`<td>${r.best} €</td>`:`<td>${r.games}</td>`;
-  return `<div class="tabw"><table class="tab"><thead><tr><th>#</th><th>${l.tName}</th>${c.map(k=>`<th>${th[k]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,100).map((r,i)=>`<tr${i===0?' class="top"':''}><td>${i===0?'👑':i+1}</td><td class="nm">${e(r.n)}</td>${c.map(k=>td(r,k)).join('')}</tr>`).join('')}</tbody></table></div>`}
+  const g=this.grp(),cap=g?`<div class="tabg">🏷️ ${e(g)} · <a href="?tabulka=">${l.tName==='Player'?'back to main table':'späť na hlavnú tabuľku'}</a></div>`:'';
+  return cap+`<div class="tabw"><table class="tab"><thead><tr><th>#</th><th>${l.tName}</th>${c.map(k=>`<th>${th[k]}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,100).map((r,i)=>`<tr${i===0?' class="top"':''}><td>${i===0?'👑':i+1}</td><td class="nm">${e(r.n)}</td>${c.map(k=>td(r,k)).join('')}</tr>`).join('')}</tbody></table></div>`}
 };
 try{localStorage.removeItem('kvizzoOnTab');localStorage.removeItem('trivio1tab')}catch(e){}
-setTimeout(()=>QTab.flush(),1500);
+QTab.grp();setTimeout(()=>QTab.flush(),1500);
 /* PAMÄŤ ODOHRANÝCH OTÁZOK A TÉM NA SERVERI (Firebase /seen/{hráč}) – rovnaká v každom prehliadači pri prihlásení cez Google */
 window.QSeen={db:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app/seen',K:['trivio1seen','kvizzoOnSeen'],srv:null,
  id(){let i=localStorage.getItem('kvizzoOid');if(!i){i=Math.random().toString(36).slice(2,10);try{localStorage.setItem('kvizzoOid',i)}catch(e){}}return i},
