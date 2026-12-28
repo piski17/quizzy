@@ -82,7 +82,7 @@ window.QMove={
   const w=await fetch(QAuth.root+'/ltab/'+code+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rows)});if(!w.ok)throw Error(w.status);
   const c=await fetch(QAuth.root+'/ltab/'+code+'.json',{cache:'no-store'});if(!c.ok||Object.keys(await c.json()||{}).length!==Object.keys(rows).length)throw Error('verify');
   await fetch(QTab.db+'/_moved.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:'true'});
-  try{localStorage.setItem('quizzyGrp',code)}catch(e){}QParty.set('');return code},
+  try{sessionStorage.setItem('quizzyGrp',code)}catch(e){}QParty.set('');return code},
  ui(){if(!new URLSearchParams(location.search).has('presun'))return;const box=document.createElement('div');box.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;background:#14202e;color:#fff;border:2px solid #f5c542;border-radius:14px;padding:16px;max-width:92vw;width:420px;text-align:center;font:15px system-ui;box-shadow:0 10px 40px #0008';
   box.innerHTML='<b>Presun vašej tabuľky na tajný odkaz</b><p style="margin:8px 0;opacity:.85">Doterajšie výsledky (okrem Rudyho) sa presunú do tabuľky, ktorú uvidí iba ten, kto má tajný odkaz.</p><button id="qmGo" style="padding:10px 16px;border-radius:10px;border:0;background:#f5c542;font-weight:700">Presunúť</button>';document.body.append(box);
   QParty.moved().then(m=>{if(!m)return;const g=QTab.grp();box.innerHTML='<b>Tabuľka už bola presunutá ✓</b><p style="margin:8px 0">Váš tajný odkaz platí stále rovnaký. '+(g?'Tento prehliadač ho má uložený:</p><input readonly value="'+location.origin+location.pathname+'?tabulka='+g+'" style="width:100%;padding:8px;border-radius:8px;border:0;font-size:14px" onclick="this.select()">':'Nájdeš ho v správe, ktorú si si uložil.</p>')}).catch(()=>{});
@@ -95,8 +95,8 @@ window.QTab={
  db:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabase.app/tab',
  key:n=>String(n||'').trim().toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,40)||'_',
  Q:'quizzyTabQ',
- /* vlastná tabuľka partie: odkaz ?tabulka=nazov (uloží sa v prehliadači), ?tabulka= vráti hlavnú tabuľku */
- grp(){try{const u=new URLSearchParams(location.search);if(u.has('tabulka')){const g=this.key(u.get('tabulka')).replace(/~/g,'_');g&&g!=='_'&&g!=='hlavna'?localStorage.setItem('quizzyGrp',g):localStorage.removeItem('quizzyGrp')}return localStorage.getItem('quizzyGrp')||''}catch(e){return''}},
+ /* vlastná tabuľka partie: odkaz ?tabulka=nazov (platí len v tejto karte, bežný odkaz = verejná tabuľka), ?tabulka= vráti hlavnú tabuľku */
+ grp(){try{localStorage.removeItem('quizzyGrp');const u=new URLSearchParams(location.search);if(u.has('tabulka')){const g=this.key(u.get('tabulka')).replace(/~/g,'_');g&&g!=='_'&&g!=='hlavna'?sessionStorage.setItem('quizzyGrp',g):sessionStorage.removeItem('quizzyGrp')}return sessionStorage.getItem('quizzyGrp')||''}catch(e){return''}},
  pre(g){return g?'p~'+g+'~':''},
  /* kam idú výsledky: partia prihláseného hráča (chránená), partia z odkazu, alebo verejná tabuľka */
  tgt(){const p=QParty.cur();if(p)return{u:p.u,p:p.id};const g=this.grp();return g?{g}:{}},
