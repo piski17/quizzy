@@ -354,7 +354,7 @@ function makeBoards(){ // otázky a témy z posledných hier idú na koniec, aby
 
 /* stav */
 let spRound=-1;function roundSplash(r){const d=document.createElement('div');d.className='rsp';d.innerHTML='<b>'+L().rBig.replace('{n}',r+1)+'</b><i></i>';document.body.append(d);setTimeout(()=>d.remove(),2900)}
-let S=null,amHost=false,H=null,code='',curQid=0,curAtt=-1,qStart=0,deadline=0,myAns=null,lastRound=-1,tmr=null,retry=0,ended=false;
+let ansRe=0;let S=null,amHost=false,H=null,code='',curQid=0,curAtt=-1,qStart=0,deadline=0,myAns=null,lastRound=-1,tmr=null,retry=0,ended=false;
 const me=()=>S&&S.pl.find(p=>p.id===myId);
 const show=id=>{['sHome','sLobby','sBoard','sQ','sEnd'].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)};
 function i18n(){const l=L();setTimeout(()=>typeof gBox==='function'&&gBox());document.querySelectorAll('[data-t]').forEach(e=>e.textContent=l[e.dataset.t]);document.documentElement.lang=lang;
@@ -448,7 +448,7 @@ function handle(pid,d){
   startRead(S.q.pts)}
  else if(d.t==='bet'&&S.ph==='bet'&&pid===S.q.who){const st=VALS[S.round][0];let v=Math.round(+d.v||st);v=Math.max(st,Math.min(S.q.max,v));startRead(v)}
  else if(d.t==='ans'&&S.ph==='q'&&!S.q.dd){const i=d.i|0,p=S.pl.find(x=>x.id===pid);if(i<0||i>3||!p||mates(p).some(x=>x.id in H.ans))return; // odpovedajú všetci naraz, za tím odpovedá prvý z tímu
-  H.ans[pid]={i,ms:Math.max(0,+d.ms||0)};if(S.teams){S.q.tans=S.q.tans||[];S.q.tans.push(p.tm)}S.q.na=Object.keys(H.ans).length;if(allAns())resolveAll();else pub()}
+  H.ans[pid]={i,ms:Math.max(0,+d.ms||0)};if(S.teams){S.q.tans=S.q.tans||[];S.q.tans.push(p.tm)}S.q.na=Object.keys(H.ans).length;S.q.got=Object.keys(H.ans);if(allAns())resolveAll();else pub()}
  else if(d.t==='ans'&&S.ph==='q'&&d.att===S.q.att&&!S.q.out.includes(pid)&&(!S.q.dd||pid===S.q.who)){const i=d.i|0;if(i<0||i>3||S.q.bad.includes(i))return;
   if(!H.race){H.race=[];setTimeout(judgeRace,350)} // krátke okno, aby rozhodol čas ťuknutia, nie rýchlosť internetu
   if(!H.race.some(x=>x.pid===pid))H.race.push({pid,i,ms:Math.max(0,+d.ms||0)})}
@@ -460,7 +460,7 @@ function handle(pid,d){
 }
 function startRead(pts){const q=H.cur;S.q.pts=pts;S.q.t=q.t;const rd=rdMs(q.t)+(ttsOn()&&!qs.get('mq')?4000:0);S.q.dur=rd;H.deadline=Date.now()+rd;S.ph='read';clearTimeout(H.t);H.t=setTimeout(openOpts,rd);pub()} // najprv sa otázka číta, možnosti prídu potom
 function rdMs(t){if(qs.get('mq'))return 400;const n=Math.max(...t.map(x=>String(x).length));return Math.round(Math.min(7000,Math.max(2500,1800+n*50)))} // možnosti hneď po prečítaní (podľa dĺžky otázky)
-function openOpts(){if(S.ph!=='read')return;S.q.o=H.cur.o;S.ph='q';H.ans={};S.q.na=0;newAtt()}
+function openOpts(){if(S.ph!=='read')return;S.q.o=H.cur.o;S.ph='q';H.ans={};S.q.na=0;S.q.got=[];newAtt()}
 function allAns(){const el=onl().filter(p=>!S.teams||!mates(p).some(x=>x.id in H.ans&&x!==p));return el.every(p=>mates(p).some(x=>x.id in H.ans))}
 function resolveAll(){if(S.ph!=='q')return;const q=S.q;let best=null;Object.entries(H.ans).sort((a,b)=>a[1].ms-b[1].ms).forEach(([pid,a])=>{const p=S.pl.find(x=>x.id===pid);if(!p)return;const ok=a.i===H.cur.k,d=ok?q.pts:-q.pts;addS(p,d);q.hist.push({pid,i:a.i,d});if(ok&&!best)best=p});
  if(best){S.turn=S.pl.indexOf(best);const opp=S.teams?new Set(S.pl.filter(x=>x.tm!==best.tm).map(x=>x.tm)).size:S.pl.filter(x=>x!==best).length,v=q.hist.filter(x=>x.d>0).length>=2?(S.round?100:50):0;if(v){addS(best,v);q.bonus={pid:best.id,v}}}H.ans={};reveal(best?best.id:null)} // bonus pre najrýchlejšieho: 50 € za otázku, iba keď správne odpovedali aspoň 2 // správne = +body, zle = −body, vyberá najrýchlejší správny
@@ -569,7 +569,7 @@ function render(){const l=L();clearInterval(tmr);document.body.classList.toggle(
     if(q.hist.length)h+=`<div class="res">${q.hist.map(x=>`<div class="rl">${nm(x.pid)}<span class="v ${x.d>0?'g':'r'}">${x.d>0?'✓ +'+x.d:'✗ '+x.d} ${l.pts}</span></div>`).join('')}</div>`;
     h+=`<p class="wait">${l.nextSoon}</p>`}}
   $('qv').innerHTML=h;
-  $('qv').querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(myAns!==null||S.ph!=='q'||out)return;myAns=+b.dataset.i;act({t:'ans',i:myAns,att:S.q.att,ms:Math.round(performance.now()-qStart)});beep(440,.08);render()});
+  $('qv').querySelectorAll('.op').forEach(b=>{const pick=e=>{if(e&&e.cancelable)e.preventDefault();if(myAns!==null||S.ph!=='q'||out||b.disabled)return;myAns=+b.dataset.i;const m={t:'ans',i:myAns,att:S.q.att,ms:Math.round(performance.now()-qStart)},qd=S.q.qid;act(m);beep(440,.08);render();if(!amHost&&!S.q.dd){clearInterval(ansRe);ansRe=setInterval(()=>{if(!S||!S.q||S.q.qid!==qd||S.ph!=='q'||myAns===null||!S.q.got||S.q.got.includes(myId))return clearInterval(ansRe);send('h',Object.assign({id:myId},m))},1200)}};b.onpointerup=pick;b.onclick=pick});
   if(S.ph!=='rev'){let lastS=0;const tot=q.dur/1000;const tk=()=>{const left=Math.max(0,(deadline-Date.now())/1000),el=$('tN'),bar=$('tB');if(!el)return;el.textContent=Math.ceil(left);el.parentNode.classList.toggle('low',S.ph==='q'&&left<=5);bar.style.transform=`scaleX(${left/tot})`;const s=Math.ceil(left);if(S.ph==='q'&&s!==lastS&&s<=3&&s>0&&myAns===null&&!out){lastS=s;beep(880,.06)}if(left<=0){clearInterval(tmr);if(S.ph==='q'&&myAns===null){$('qv').querySelectorAll('.op').forEach(b=>b.disabled=true);const em=el.parentNode.querySelector('em');if(em)em.textContent=l.timeUp}}};tk();tmr=setInterval(tk,150)}
   return show('sQ')}
  if(S.f&&['fbet','fread','fq','frev'].includes(S.ph)){scores('scores2');const f=S.f,me=S.pl.find(p=>p.id===myId),nm=p=>`<b style="color:${p.c}">${esc(p.n)}</b>`;
@@ -606,7 +606,7 @@ const TTS='speechSynthesis'in window&&'SpeechSynthesisUtterance'in window;
 const MALE=/lukas|lukáš|filip|antonin|antonín|jakub|ryan|guy|thomas|daniel|george|arthur|oliver|brian|christopher|eric|male|muž|\bman\b/i;
 const ttsOn=()=>{const v=localStorage.getItem('kvizzoOnTts2');return TTS&&v!=='0'}; // hlas číta na každom zariadení (dá sa vypnúť 🔇)
 if(TTS){const un=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}document.removeEventListener('click',un,true)};document.addEventListener('click',un,true)} // iPhone: odomkne hlas pri prvom ťuknutí
-function say(t,done,q){if(!ttsOn())return;try{if(!q)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,'')),lg=['sk-SK','cs-CZ','en-GB'][li()];u.lang=lg;const vs=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(lg.slice(0,2))),ch=vs.find(x=>x.name===pref.voice),m=vs.find(x=>MALE.test(x.name)),v=ch||m||vs[0];if(v)u.voice=v;u.pitch=(ch||m)?1:.75;u.rate=.95;if(done)u.onend=()=>setTimeout(done,150);speechSynthesis.speak(u)}catch(e){}}
+function say(t,done,q){if(!ttsOn())return;try{const ss=speechSynthesis,mk=()=>{const u=new SpeechSynthesisUtterance(String(t).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,'')),lg=['sk-SK','cs-CZ','en-GB'][li()];u.lang=lg;const vs=ss.getVoices().filter(x=>x.lang.replace('_','-').toLowerCase().startsWith(lg.slice(0,2))),ch=vs.find(x=>x.name===pref.voice),m=vs.find(x=>MALE.test(x.name)),v=ch||m||vs[0];if(v)u.voice=v;u.pitch=(ch||m)?1:.75;u.rate=.95;let ended=false;u.onstart=()=>{u._st=1};u.onend=()=>{if(ended)return;ended=true;if(done)setTimeout(done,150)};return u};const go=()=>{const u=mk();try{ss.resume()}catch(e){}ss.speak(u);setTimeout(()=>{if(u._st||ss.speaking||ss.pending)return;try{ss.cancel();ss.resume();ss.speak(mk())}catch(e){}},1600)};if(!q&&(ss.speaking||ss.pending)){ss.cancel();setTimeout(go,120)}else go()}catch(e){}} // keď telefón vetu „prehltne“, skúsi ju ešte raz
 const vBtn=()=>TTS?`<button class="ib" type="button" data-tts="1" style="height:32px;padding:0 10px">${ttsOn()?'🔊':'🔇'}</button>`:'';
 let ttsUnl=false;document.addEventListener('click',()=>{if(ttsUnl||!TTS)return;ttsUnl=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true); // iPhone pustí hlas až po prvom ťuknutí
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tts]');if(!b)return;localStorage.setItem('kvizzoOnTts2',ttsOn()?'0':'1');if(!ttsOn())try{speechSynthesis.cancel()}catch(x){}else if(S&&S.ph==='read')say(S.q.t[li()]);document.querySelectorAll('[data-tts]').forEach(x=>x.textContent=ttsOn()?'🔊':'🔇')});
