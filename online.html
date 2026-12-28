@@ -400,7 +400,7 @@ $('bSolo').onclick=()=>{const n=myName();if(!n)return;err('');amHost=true;H={see
  S={ph:'lobby',solo:true,code:'',pl:[{id:myId,n,c:COL[0],s:0,on:true}],round:0,cats:null,used:[],turn:0,q:null,rev:null};startGame()};
 function hostReady(n){amHost=true;H={seen:{},pseen:{},boards:null,ans:{},deadline:0,t:null};
  S={ph:'lobby',code,tv:TVM,pl:TVM?[]:[{id:myId,n,c:COL[0],s:0,on:true}],round:0,cats:null,used:[],turn:0,q:null,rev:null,teams:TMM===true?2:0,tdev:TMM==='dev'};if(TMM===true)tmColors();
- err('');history.replaceState(null,'','?');window.onbeforeunload=e=>{if(S&&S.ph!=='lobby'&&S.ph!=='end'){e.preventDefault();e.returnValue=''}};
+ err('');history.replaceState(null,'',window.QTab&&QTab.grp()?'?tabulka='+QTab.grp():'?');window.onbeforeunload=e=>{if(S&&S.ph!=='lobby'&&S.ph!=='end'){e.preventDefault();e.returnValue=''}};
  mq.on('message',(tp,b)=>{if(tp!==topic('h'))return;let d;try{d=JSON.parse(b.toString())}catch(e){return}if(!d||typeof d!=='object'||!d.id||d.id===myId)return;
   const id=String(d.id).slice(0,20);H.seen[id]=Date.now();let p=S.pl.find(x=>x.id===id);
   if(d.t==='join'){if(d.seen&&Array.isArray(d.seen.q)&&Array.isArray(d.seen.c))H.pseen[id]={q:d.seen.q.slice(-3000).map(String),c:d.seen.c.slice(-60).map(String)};if(!p){if(S.pl.length>=MAXP)return;p={id,n:String(d.n||'?').slice(0,14),c:COL[S.pl.length%COL.length],s:0,on:true};S.pl.push(p);if(S.teams){tmAssign(p);if(S.ph!=='lobby'){const m=mates(p).find(x=>x!==p);if(m)p.s=m.s}}beep(700,.08)}else{p.on=true;if(d.n)p.n=String(d.n).slice(0,14)}return pub()}

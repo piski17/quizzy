@@ -96,7 +96,7 @@ window.QTab={
  key:n=>String(n||'').trim().toLowerCase().replace(/[.#$\[\]\/\x00-\x1f\x7f]/g,'_').slice(0,40)||'_',
  Q:'quizzyTabQ',
  /* vlastná tabuľka partie: odkaz ?tabulka=nazov (platí v tejto karte; prehliadač si ho pamätá len pre pozvánky ?k=; bežný odkaz = verejná tabuľka), ?tabulka= vráti hlavnú tabuľku */
- grp(){try{const u=new URLSearchParams(location.search),ss=sessionStorage,ls=localStorage;if(u.has('tabulka')){const g=this.key(u.get('tabulka')).replace(/~/g,'_');if(g&&g!=='_'&&g!=='hlavna'){ss.setItem('quizzyGrp',g);ls.setItem('quizzyGrp',g)}else{ss.removeItem('quizzyGrp');ls.removeItem('quizzyGrp')}}else if(u.has('k')&&ls.getItem('quizzyGrp')&&!ss.getItem('quizzyGrpX'))ss.setItem('quizzyGrp',ls.getItem('quizzyGrp'));return ss.getItem('quizzyGrp')||''}catch(e){return''}},
+ grp(){try{const u=new URLSearchParams(location.search),ss=sessionStorage,ls=localStorage;if(u.has('tabulka')){const g=this.key(u.get('tabulka')).replace(/~/g,'_');if(g&&g!=='_'&&g!=='hlavna'){ss.setItem('quizzyGrp',g);ls.setItem('quizzyGrp',g)}else{ss.removeItem('quizzyGrp');ls.removeItem('quizzyGrp')}}else if(u.has('k')&&ls.getItem('quizzyGrp'))ss.setItem('quizzyGrp',ls.getItem('quizzyGrp'));else ss.removeItem('quizzyGrp');return ss.getItem('quizzyGrp')||''}catch(e){return''}},
  pre(g){return g?'p~'+g+'~':''},
  /* kam idú výsledky: partia prihláseného hráča (chránená), partia z odkazu, alebo verejná tabuľka */
  tgt(){const p=QParty.cur();if(p)return{u:p.u,p:p.id};const g=this.grp();return g?{g}:{}},
