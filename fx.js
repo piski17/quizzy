@@ -132,8 +132,8 @@ window.QSeen={db:'https://quizzy-6222c-default-rtdb.europe-west1.firebasedatabas
  loc(){const o={q:[],c:[]};this.K.forEach(k=>{try{const x=JSON.parse(localStorage.getItem(k));if(x){o.q.push(...(x.q||[]));o.c.push(...(x.c||[]))}}catch(e){}});return o},
  mg(a,b){const s=new Set(b),r=a.filter(x=>!s.has(x));return r.concat(b)}, /* starší zo servera + novší lokálne, bez duplicít */
  async pull(){try{const r=await fetch(this.db+'/'+QTab.key(this.id())+'.json',{cache:'no-store'});if(!r.ok)return;const d=await r.json()||{};this.srv={q:Array.isArray(d.q)?d.q.map(String):[],c:Array.isArray(d.c)?d.c.map(String):[]};
-  const l=this.loc(),o={q:this.mg(this.srv.q,l.q).slice(-3000),c:this.mg(this.srv.c,l.c).slice(-60)},j=JSON.stringify(o);this.K.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}})}catch(e){}},
- push(j){clearTimeout(this._t);this._t=setTimeout(async()=>{try{await this.ready;const o=JSON.parse(j);const q=this.mg(this.srv?this.srv.q:[],o.q||[]).slice(-2500),c=this.mg(this.srv?this.srv.c:[],o.c||[]).slice(-60);
+  const l=this.loc(),o={q:this.mg(this.srv.q,l.q).slice(-5000),c:this.mg(this.srv.c,l.c).slice(-60)},j=JSON.stringify(o);this.K.forEach(k=>{try{localStorage.setItem(k,j)}catch(e){}})}catch(e){}},
+ push(j){clearTimeout(this._t);this._t=setTimeout(async()=>{try{await this.ready;const o=JSON.parse(j);const q=this.mg(this.srv?this.srv.q:[],o.q||[]).slice(-5000),c=this.mg(this.srv?this.srv.c:[],o.c||[]).slice(-60);
   const r=await fetch(this.db+'/'+QTab.key(this.id())+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({q,c,t:Date.now()})});if(r.ok)this.srv={q,c}}catch(e){}},400)}
 };
 QSeen.ready=QSeen.pull();
