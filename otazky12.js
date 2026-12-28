@@ -138,7 +138,7 @@ const it=(q,a,w)=>[q,[a,...w]];
 // 1) Vlajky: komu patrí táto vlajka?
 KAT.push({n:['Vlajky sveta','Vlajky světa','Flags of the world'],q:lv(c=>{const f=flag(c[0]);return it([`Ktorej krajine patrí táto vlajka? ${f}`,`Které zemi patří tato vlajka? ${f}`,`Which country does this flag belong to? ${f}`],nm(c),wr(c,nm))})});
 // 2) Hlavné mestá: krajina -> hlavné mesto (bez krajín, kde sa mesto volá rovnako ako krajina)
-KAT.push({n:['Hlavné mestá sveta','Hlavní města světa','World capitals'],q:lv(c=>{if(c[4]===c[1]||/City$/.test(c[4])&&c[4].startsWith(c[1]))return null;if(NOCAP.includes(c[0]))return null;return it([`Aké je hlavné mesto: ${c[2]}?`,`Jaké je hlavní město: ${c[3]}?`,`What is the capital of ${c[1]}?`],cap(c),wr(c,cap))})});
+KAT.push({n:['Hlavné mestá sveta','Hlavní města světa','World capitals'],q:lv(c=>{if(c[4]===c[1]||/City$/.test(c[4])&&c[4].startsWith(c[1]))return null;if(NOCAP.includes(c[0]))return null;return it([`Aké je hlavné mesto krajiny ${c[2]}?`,`Jaké je hlavní město: ${c[3]}?`,`What is the capital of ${c[1]}?`],cap(c),wr(c,cap))})});
 // 3) Kontinenty a mestá: hlavné mesto -> krajina
 KAT.push({n:['Krajiny a ich mestá','Země a jejich města','Countries and capitals'],q:lv(c=>{if(c[4]===c[1]||/City$/.test(c[4])&&c[4].startsWith(c[1]))return null;if(NOCAP.includes(c[0]))return null;return it([`Ktorej krajiny hlavným mestom je ${c[5]}?`,`Které země je hlavním městem ${c[6]}?`,`${c[4]} is the capital of which country?`],nm(c),wr(c,nm))})});
 })();

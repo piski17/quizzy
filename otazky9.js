@@ -32,7 +32,7 @@ k9(['Lionel Messi','Lionel Messi','Lionel Messi'],[
  ['Na ktorej olympiáde získal Messi zlatú medailu?','Na které olympiádě získal Messi zlatou medaili?','At which Olympics did Messi win gold?','Peking 2008|Peking 2008|Beijing 2008','Atény 2004|Atény 2004|Athens 2004','Londýn 2012|Londýn 2012|London 2012','Rio 2016']],
 [['Koľko gólov strelil Messi v kalendárnom roku 2012 (rekord)?','Kolik gólů vstřelil Messi v kalendářním roce 2012 (rekord)?','How many goals did Messi score in calendar year 2012 (a record)?','91','85','79','100'],
  ['Na čo napísali Barcelona a Messi svoju prvú „zmluvu“ v roku 2000?','Na co napsali Barcelona a Messi svou první „smlouvu“ v roce 2000?','What was Messi’s first Barcelona “contract” in 2000 written on?','na servítku|na ubrousek|a paper napkin','na lístok do kina|na lístek do kina|a cinema ticket','na tričko|na tričko|a shirt','na lopta|na míč|a football'],
- ['Akým gólom v klubovej histórii sa Messi zapísal do rekordov Barcelony?','Jakým rekordem se Messi zapsal do historie Barcelony?','Which Barcelona record does Messi hold?','najlepší strelec histórie|nejlepší střelec historie|all-time top scorer','najmladší kapitán|nejmladší kapitán|youngest captain','najdrahší hráč|nejdražší hráč|most expensive player','najviac červených kariet|nejvíc červených karet|most red cards']]
+ ['Akým rekordom sa Messi zapísal do histórie Barcelony?','Jakým rekordem se Messi zapsal do historie Barcelony?','Which Barcelona record does Messi hold?','najlepší strelec histórie|nejlepší střelec historie|all-time top scorer','najmladší kapitán|nejmladší kapitán|youngest captain','najdrahší hráč|nejdražší hráč|most expensive player','najviac červených kariet|nejvíc červených karet|most red cards']]
 ]);
 k9(['Michael Jordan','Michael Jordan','Michael Jordan'],[
 [['Aký šport hral Michael Jordan?','Jaký sport hrál Michael Jordan?','Which sport did Michael Jordan play?','basketbal|basketbal|basketball','americký futbal|americký fotbal|American football','hokej|hokej|ice hockey','tenis|tenis|tennis'],
@@ -47,7 +47,7 @@ k9(['Michael Jordan','Michael Jordan','Michael Jordan'],[
 [['Ako sa volá dokumentárna séria z roku 2020 o Jordanovi a Bulls?','Jak se jmenuje dokumentární série z roku 2020 o Jordanovi a Bulls?','What is the 2020 documentary series about Jordan and the Bulls?','The Last Dance','Hoop Dreams','The Redeem Team','Air'],
  ['Koľkokrát bol Jordan MVP finále NBA?','Kolikrát byl Jordan MVP finále NBA?','How many times was Jordan NBA Finals MVP?','6','5','4','3'],
  ['V ktorom roku sa narodil Michael Jordan?','V kterém roce se narodil Michael Jordan?','In which year was Michael Jordan born?','1963','1960','1965','1967']],
-[['Ako vysoko bol Jordan vybraný na drafte NBA 1984?','Jako kolikátý byl Jordan vybrán na draftu NBA 1984?','At which pick was Jordan selected in the 1984 NBA Draft?','3.','1.','2.','5.'],
+[['Ako koľký v poradí bol Jordan vybraný na drafte NBA 1984?','Jako kolikátý byl Jordan vybrán na draftu NBA 1984?','At which pick was Jordan selected in the 1984 NBA Draft?','3.','1.','2.','5.'],
  ['Koľkokrát vyhral Jordan titul najlepšieho strelca NBA?','Kolikrát vyhrál Jordan titul nejlepšího střelce NBA?','How many NBA scoring titles did Jordan win?','10','7','8','12'],
  ['Aké číslo nosil Jordan krátko po návrate z bejzbalu v roku 1995?','Jaké číslo nosil Jordan krátce po návratu z baseballu v roce 1995?','Which number did Jordan briefly wear after his 1995 comeback?','45','12','9','32']]
 ]);
@@ -64,7 +64,7 @@ k9(['Usain Bolt','Usain Bolt','Usain Bolt'],[
 [['Aký je Boltov svetový rekord na 200 m?','Jaký je Boltův světový rekord na 200 m?','What is Bolt’s 200 m world record?','19,19 s','19,32 s','19,30 s','19,50 s'],
  ['V ktorom roku sa narodil Usain Bolt?','V kterém roce se narodil Usain Bolt?','In which year was Usain Bolt born?','1986','1984','1988','1990'],
  ['Akú štafetu behal Bolt s Jamajkou?','Jakou štafetu běhal Bolt s Jamajkou?','Which relay did Bolt run for Jamaica?','4 × 100 m','4 × 400 m','4 × 200 m','švédsku štafetu|švédskou štafetu|medley relay']],
-[['Za klub v ktorej krajine skúšal Bolt hrať futbal v roku 2018?','Za klub ve které zemi zkoušel Bolt hrát fotbal v roce 2018?','In which country did Bolt try out for a football club in 2018?','Austrália|Austrálie|Australia','Anglicko|Anglie|England','Nórsko|Norsko|Norway','USA'],
+[['V ktorej krajine skúšal Bolt v roku 2018 hrať futbal za klub?','Za klub ve které zemi zkoušel Bolt hrát fotbal v roce 2018?','In which country did Bolt try out for a football club in 2018?','Austrália|Austrálie|Australia','Anglicko|Anglie|England','Nórsko|Norsko|Norway','USA'],
  ['Na ktorých majstrovstvách sveta ukončil Bolt kariéru zranením (2017)?','Na kterém mistrovství světa ukončil Bolt kariéru zraněním (2017)?','At which World Championships did Bolt end his career injured (2017)?','Londýn|Londýn|London','Peking|Peking|Beijing','Moskva|Moskva|Moscow','Dauha|Dauhá|Doha'],
  ['O ktorú olympijskú zlatú medailu prišiel Bolt pre doping spoluhráča?','O kterou olympijskou zlatou medaili přišel Bolt kvůli dopingu spoluhráče?','Which Olympic gold did Bolt lose due to a teammate’s doping?','štafeta 2008|štafeta 2008|2008 relay','100 m 2012','200 m 2016','štafeta 2016|štafeta 2016|2016 relay']]
 ]);
@@ -77,8 +77,8 @@ k9(['Jaromír Jágr','Jaromír Jágr','Jaromír Jágr'],[
  ['Na ktorej olympiáde vyhral Jágr zlato?','Na které olympiádě vyhrál Jágr zlato?','At which Olympics did Jágr win gold?','Nagano 1998','Salt Lake City 2002','Turín 2006|Turín 2006|Turin 2006','Lillehammer 1994']],
 [['Na akú udalosť odkazuje Jágrovo číslo 68?','Na jakou událost odkazuje Jágrovo číslo 68?','Which event does Jágr’s number 68 refer to?','Pražská jar 1968|Pražské jaro 1968|Prague Spring 1968','olympiáda 1968|olympiáda 1968|1968 Olympics','jeho rok narodenia|jeho rok narození|his birth year','prvý gól|první gól|his first goal'],
  ['Koľkokrát vyhral Jágr Stanleyho pohár?','Kolikrát vyhrál Jágr Stanley Cup?','How many Stanley Cups did Jágr win?','2','1','3','0'],
- ['Za ktorý klub z Kladna hrá Jágr a ktorý aj vlastní?','Za který klub z Kladna hraje Jágr a který i vlastní?','Which Kladno club does Jágr play for and own?','Rytíři Kladno','Bílí Tygři Liberec','HC Sparta Praha','Kometa Brno']],
-[['Kto má v NHL viac bodov ako Jágr (Jágr je druhý)?','Kdo má v NHL víc bodů než Jágr (Jágr je druhý)?','Who has more NHL points than Jágr (Jágr is second)?','Wayne Gretzky','Mario Lemieux','Mark Messier','Gordie Howe'],
+ ['Za ktorý kladniansky klub hrá Jágr a zároveň ho vlastní?','Za který klub z Kladna hraje Jágr a který i vlastní?','Which Kladno club does Jágr play for and own?','Rytíři Kladno','Bílí Tygři Liberec','HC Sparta Praha','Kometa Brno']],
+[['Kto ako jediný má v NHL viac bodov ako Jágr?','Kdo má v NHL víc bodů než Jágr (Jágr je druhý)?','Who has more NHL points than Jágr (Jágr is second)?','Wayne Gretzky','Mario Lemieux','Mark Messier','Gordie Howe'],
  ['V ktorom roku bol Jágr draftovaný do NHL?','V kterém roce byl Jágr draftován do NHL?','In which year was Jágr drafted into the NHL?','1990','1988','1992','1989'],
  ['Za ktorý ruský klub hral Jágr v KHL?','Za který ruský klub hrál Jágr v KHL?','Which Russian club did Jágr play for in the KHL?','Avangard Omsk','CSKA Moskva|CSKA Moskva|CSKA Moscow','SKA Petrohrad|SKA Petrohrad|SKA St Petersburg','Ak Bars Kazaň|Ak Bars Kazaň|Ak Bars Kazan']],
 [['Koľko bodov má Jágr v základnej časti NHL?','Kolik bodů má Jágr v základní části NHL?','How many regular-season NHL points does Jágr have?','1921','1850','2001','1798'],
