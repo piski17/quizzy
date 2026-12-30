@@ -246,7 +246,7 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 <div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 <div class="conf" id="conf"></div>
 
-<script src="fx.js?v=111"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script><script src="otazky10.js"></script><script src="otazky11.js"></script><script src="otazky12.js"></script><script src="otazky13.js"></script><script src="otazky14.js"></script>
+<script src="fx.js?v=112"></script><script src="otazky.js"></script><script src="otazky2.js"></script><script src="otazky3.js"></script><script src="otazky4.js"></script><script src="otazky5.js"></script><script src="otazky6.js"></script><script src="otazky7.js"></script><script src="otazky8.js"></script><script src="otazky9.js"></script><script src="otazky10.js"></script><script src="otazky11.js"></script><script src="otazky12.js"></script><script src="otazky13.js"></script><script src="otazky14.js"></script>
 <script>
 {
 const KEY='trivio1',COL=['#f0a46c','#7fb7d9','#7ccfa0','#e59aa8','#a9d4f5','#c9a0e8','#e8b4a0','#cfe7fb'];
@@ -541,7 +541,7 @@ function end(){
 /* TABUĽKA HRÁČOV: po každej hre sa zapíše najlepší výsledok, počet výhier a celkový zárobok */
 function tabAdd(){if(G&&G.tm)return;QTab.add(G.pl.map(p=>({n:p.n,s:p.s})),G.pl.length>1,'j'+(G.id||(G.id=Date.now())))}
 function tabShow(){const l=L();
- sheet(`<h2>📋 ${l.tabB}</h2><p class="small" style="margin-bottom:12px">${l.tInfo}</p><div id="tabB"><p class="who">${l.tLoad}</p></div>`);
+ sheet(`<h2>📋 ${l.tabB}</h2><p class="small" style="margin-bottom:12px">${QTab.infoT(l)}</p><div id="tabB"><p class="who">${l.tLoad}</p></div>`);
  QTab.flush().then(()=>QTab.get()).then(r=>{const b=$('tabB');if(b){b.innerHTML=r.length?QTab.html(r,l):`<p class="who">${l.tEmpty}</p>`;QTab.hideBtns(b,l,tabShow);if(r.length)QTab.clrBtn(b,l,tabShow)}}).catch(()=>{const b=$('tabB');if(b)b.innerHTML=`<p class="who">${l.tErr}</p>`})}
 function newGameKeep(){const names=pref.names.slice();startScr();names.forEach((n,i)=>{const e=$('pn'+i);if(e)e.value=n});newGame()}
 function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('conf');c.innerHTML='';for(let i=0;i<70;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=rnd(COL);e.style.animationDuration=(2+Math.random()*2)+'s';e.style.animationDelay=Math.random()*.8+'s';c.append(e)}setTimeout(()=>c.innerHTML='',5000)}
